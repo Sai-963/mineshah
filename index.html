@@ -391,6 +391,7 @@
   const CLIENT_ID = "1588177369708109958";
   const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
   const SITE_URL = "https://" + "sai-963.github.io" + "/mineshah/";
+  const FB_URL = "https://mineshah-ba0a6-default-rtdb.europe-west1." + "firebasedatabase.app";
   const DEFAULT_AVA = "https://" + "discordapp.com" + "/embed/avatars/0.png";
   const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
   const INVITE_URL = "https://discord.gg" + "xcbxRdppr";
@@ -404,8 +405,37 @@
   function setJ(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   function hashP(s) { return btoa(unescape(encodeURIComponent(s))); }
 
-  // Счётчик визитов
-  localStorage.setItem('ms_visits', (+localStorage.getItem('ms_visits') || 0) + 1);
+  // Работа с Firebase REST API
+  async function fbGet(path) {
+    try {
+      const r = await fetch(`${FB_URL}/${path}.json`);
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  }
+  async function fbPut(path, data) {
+    try {
+      await fetch(`${FB_URL}/${path}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch {}
+  }
+  async function fbPost(path, data) {
+    try {
+      await fetch(`${FB_URL}/${path}.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch {}
+  }
+
+  // Учёт общего визита в Firebase
+  (async function trackVisit() {
+    const v = await fbGet('stats/visits');
+    await fbPut('stats/visits', (typeof v === 'number' ? v : 0) + 1);
+  })();
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -469,13 +499,13 @@
   function isCreator() {
     const u = getUser();
     if (!u) return false;
-    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase();
+    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase().trim();
     return em === CREATOR_EMAIL.toLowerCase();
   }
 
   function getRank(u) {
     if (!u) return 'Гость';
-    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase();
+    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase().trim();
     if (em === CREATOR_EMAIL.toLowerCase()) return '👑 Создатель MineShah';
     return 'Игрок';
   }
@@ -514,19 +544,24 @@
 
     fetch("https://" + "discord.com" + "/api/users/@me", { headers: { authorization: "Bearer " + token } })
       .then(r => r.json())
-      .then(du => {
+      .then(async du => {
         if (!du.id) return;
         const ava = du.avatar ? ("https://" + "discordapp.com" + "/avatars/" + du.id + "/" + du.avatar + ".png") : DEFAULT_AVA;
         const pending = {
           id: du.id, username: du.global_name || du.username, tag: du.username,
           email: du.email || '', verified: !!du.verified, avatar: ava
         };
-        const accs = getJ('ms_accounts', {});
-        if (accs[du.id]) {
-          accs[du.id].avatar = ava;
-          accs[du.id].username = pending.username;
-          if (pending.verified && pending.email) accs[du.id].discordVerifiedEmail = pending.email;
-          setJ('ms_accounts', accs);
+        const localAccs = getJ('ms_accounts', {});
+        const cloudAcc = await fbGet('users/' + du.id);
+        const existing = cloudAcc || localAccs[du.id];
+
+        if (existing) {
+          existing.avatar = ava;
+          existing.username = pending.username;
+          if (pending.verified && pending.email) existing.discordVerifiedEmail = pending.email;
+          localAccs[du.id] = existing;
+          setJ('ms_accounts', localAccs);
+          await fbPut('users/' + du.id, existing);
           localStorage.setItem('ms_active_uid', du.id);
           renderNavbar();
           showToast("✅ Вход выполнен: " + pending.username);
@@ -536,7 +571,6 @@
         }
       });
   }
-
   function bindEyes(root) {
     root.querySelectorAll('.eye-btn').forEach(btn => {
       btn.onclick = () => {
@@ -575,13 +609,18 @@
         </div>`;
       bindEyes(body);
       document.getElementById('dc-reg-btn').onclick = startDiscordOAuth;
-      document.getElementById('lg-submit').onclick = () => {
+      document.getElementById('lg-submit').onclick = async () => {
         const q = document.getElementById('lg-login').value.trim().toLowerCase();
         const p = document.getElementById('lg-pass').value;
-        const found = Object.values(getJ('ms_accounts', {})).find(a =>
+        const cloudUsers = await fbGet('users') || {};
+        const localUsers = getJ('ms_accounts', {});
+        const all = Object.values({ ...localUsers, ...cloudUsers });
+        const found = all.find(a =>
           a.username.toLowerCase() === q || a.tag.toLowerCase() === q || (a.email && a.email.toLowerCase() === q)
         );
         if (!found || found.passwordHash !== hashP(p)) return showToast('❌ Неверный логин или пароль');
+        localUsers[found.id] = found;
+        setJ('ms_accounts', localUsers);
         localStorage.setItem('ms_active_uid', found.id);
         renderNavbar(); closeAuthDrawer(); showToast('✅ Добро пожаловать, ' + found.username + '!');
       };
@@ -603,7 +642,7 @@
           <button type="button" id="rg-save" class="btn-primary">Создать аккаунт</button>
         </div>`;
       bindEyes(body);
-      document.getElementById('rg-save').onclick = () => {
+      document.getElementById('rg-save').onclick = async () => {
         const em = document.getElementById('rg-email').value.trim();
         const p1 = document.getElementById('rg-p1').value;
         const p2 = document.getElementById('rg-p2').value;
@@ -613,13 +652,15 @@
         if (em.toLowerCase() === CREATOR_EMAIL.toLowerCase() && !pd.verified) {
           return showToast('❌ Почта Создателя должна быть подтверждена в Discord!');
         }
-        const accs = getJ('ms_accounts', {});
-        accs[pd.id] = {
+        const newUser = {
           id: pd.id, username: pd.username, tag: pd.tag, avatar: pd.avatar,
           email: em, discordVerifiedEmail: (pd.verified ? pd.email : ''),
           passwordHash: hashP(p1), createdAt: new Date().toLocaleDateString('ru-RU')
         };
+        const accs = getJ('ms_accounts', {});
+        accs[pd.id] = newUser;
         setJ('ms_accounts', accs);
+        await fbPut('users/' + pd.id, newUser);
         sessionStorage.removeItem('ms_pending_dc');
         localStorage.setItem('ms_active_uid', pd.id);
         renderNavbar(); closeAuthDrawer(); showToast('🎉 Аккаунт зарегистрирован!');
@@ -644,7 +685,8 @@
             Почта: <b style="color:var(--text);">${u.email}</b><br>
             Регистрация: <b style="color:var(--text);">${u.createdAt}</b>
           </div>
-          ${isCreator() ? `<button type="button" onclick="goPage('console'); closeAuthDrawer();" class="btn-primary" style="margin-top:0; background:#fbbf24; color:#1c1917;">💻 Открыть консоль</button>` : ''}
+          ${isCreator() ? `<button type="button" onclick="goPage('console'); closeAuthDrawer();" class="btn-primary" style="margin-top:0; background:#fbbf24; color:#1c1917;">💻 Открыть консоль</button>
+          <button type="button" onclick="goPage('stats'); closeAuthDrawer();" class="btn-primary" style="margin-top:8px; background:#38bdf8; color:#082f49;">📊 Статистика портала</button>` : ''}
           <button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:8px;">📝 Подать заявку на сервер</button>
           <button type="button" id="logout-btn" style="width:100%; background:#3f1d1d; color:#fca5a5; border:1px solid #7f1d1d; padding:10px; border-radius:8px; margin-top:10px; cursor:pointer; font-weight:600;">Выйти из аккаунта</button>
         </div>`;
@@ -655,11 +697,11 @@
     }
   }
 
-  // --- ОБЪЯВЛЕНИЯ, КОНСОЛЬ И СТАТИСТИКА (ДЛЯ СОЗДАТЕЛЯ) ---
-  function renderBanner() {
+  // --- ОБЛАЧНЫЕ ОБЪЯВЛЕНИЯ, КОНСОЛЬ И СТАТИСТИКА ---
+  async function loadBanner() {
     const box = document.getElementById('globalBanner');
     if (!box) return;
-    const msg = localStorage.getItem('ms_announce');
+    const msg = await fbGet('announce');
     box.innerHTML = msg
       ? `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div>${msg}</div>`
       : '';
@@ -672,7 +714,7 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function runCmd() {
+  async function runCmd() {
     if (!isCreator()) return;
     const inp = document.getElementById('termInput');
     const raw = inp.value.trim();
@@ -684,16 +726,16 @@
     const argStr = args.join(' ');
 
     if (cmd === '/help') {
-      logTerm('Команды: /announce [текст] — закрепить объявление | /clear — убрать объявление | /stats — открыть статистику | /cls — очистить экран', '#93c5fd');
+      logTerm('Команды: /announce [текст] — закрепить объявление для всех | /clear — убрать объявление | /stats — открыть статистику | /cls — очистить терминал', '#93c5fd');
     } else if (cmd === '/announce') {
       if (!argStr) return logTerm('Ошибка: укажите текст после /announce', '#fca5a5');
-      localStorage.setItem('ms_announce', argStr);
-      renderBanner();
-      logTerm('✅ Объявление опубликовано на главной странице!', '#6ee7b7');
+      await fbPut('announce', argStr);
+      await loadBanner();
+      logTerm('✅ Объявление опубликовано в Firebase для всех игроков!', '#6ee7b7');
     } else if (cmd === '/clear') {
-      localStorage.removeItem('ms_announce');
-      renderBanner();
-      logTerm('🗑️ Объявление удалено.', '#fcd34d');
+      await fbPut('announce', null);
+      await loadBanner();
+      logTerm('🗑️ Объявление удалено у всех.', '#fcd34d');
     } else if (cmd === '/stats') {
       goPage('stats');
     } else if (cmd === '/cls') {
@@ -709,7 +751,7 @@
     if (type === 'posts') {
       box.innerHTML = `<label>Тег (например, Обновление):</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
     } else if (type === 'crafts') {
-      box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов верстака через запятую (пустые оставь пустыми, напр: ,Стекло,,Стекло,Рамка,Стекло,,Стекло,):</label><input id="g_grid"><label>Результат:</label><input id="g_res">`;
+      box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов верстака через запятую (напр: ,Стекло,,Стекло,Рамка,Стекло,,Стекло,):</label><input id="g_grid"><label>Результат:</label><input id="g_res">`;
     } else if (type === 'mechanics') {
       box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
     } else if (type === 'events') {
@@ -741,28 +783,37 @@
     showToast("📋 Объект скопирован! Вставь его в массив \"" + type + "\" в data.json");
   }
 
-  function renderStats() {
-    const accs = Object.values(getJ('ms_accounts', {}));
-    const apps = getJ('ms_sent_apps', []);
-    const visits = localStorage.getItem('ms_visits') || 1;
-    document.getElementById('statsContent').innerHTML = `
+  async function renderStats() {
+    const box = document.getElementById('statsContent');
+    box.innerHTML = '<div class="empty-state">Загрузка данных из Firebase...</div>';
+    const cloudUsers = await fbGet('users') || {};
+    const cloudApps = await fbGet('applications') || {};
+    const visits = await fbGet('stats/visits') || 1;
+    const accs = Object.values(cloudUsers);
+    const apps = Object.values(cloudApps);
+
+    box.innerHTML = `
       <div class="card" style="display:flex; gap:16px; flex-wrap:wrap; justify-content:space-around; text-align:center;">
-        <div><div style="font-size:24px; font-weight:700; color:var(--accent);">${accs.length}</div><small style="color:var(--muted);">Аккаунтов</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${apps.length}</div><small style="color:var(--muted);">Заявок отправлено</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#93c5fd;">${visits}</div><small style="color:var(--muted);">Открытий сайта</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:var(--accent);">${accs.length}</div><small style="color:var(--muted);">Всего игроков</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${apps.length}</div><small style="color:var(--muted);">Заявок подано</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#93c5fd;">${visits}</div><small style="color:var(--muted);">Всего визитов</small></div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">👥 Зарегистрированные пользователи</h3>
-        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
+        <h3 style="margin-top:0;">👥 Все зарегистрированные пользователи (Firebase)</h3>
+        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет зарегистрированных пользователей.</div>'}
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📝 Последние заявки на сервер</h3>
+        ${apps.length ? apps.reverse().map(ap => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${ap.nick}</b> (DS: ${ap.ds}, ${ap.age} лет) — <small style="color:var(--muted);">${ap.date}</small></div>`).join('') : '<div class="empty-state">Пока нет заявок.</div>'}
       </div>`;
   }
 
   renderNavbar();
-  renderBanner();
+  loadBanner();
   checkOAuth();
 
   // --- ЗАГРУЗКА РАЗДЕЛОВ ИЗ DATA.JSON ---
-  function renderData(data) {
+  async function renderData(data) {
     const crafts = data.crafts || [];
     document.getElementById('craftsList').innerHTML = crafts.length
       ? crafts.map(c => `<div class="card"><strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p><div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;"><div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div><div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div></div></div>`).join('')
@@ -784,10 +835,15 @@
       : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
     const polls = data.polls || [];
+    const cloudVotes = await fbGet('votes') || {};
     document.getElementById('pollsList').innerHTML = polls.length
       ? polls.map(poll => {
           const saved = localStorage.getItem('vote_' + poll.id);
-          return `<div class="card"><b>${poll.question}</b>${poll.options.map((opt, idx) => `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">${saved == idx ? '✅ ' : ''}${opt}</button>`).join('')}</div>`;
+          const pVotes = cloudVotes[poll.id] || {};
+          return `<div class="card"><b>${poll.question}</b>${poll.options.map((opt, idx) => {
+            const cnt = Object.values(pVotes).filter(v => v === idx).length;
+            return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
+          }).join('')}</div>`;
         }).join('')
       : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
   }
@@ -797,21 +853,23 @@
     .then(renderData)
     .catch(() => renderData({}));
 
-  function vote(pollId, idx, btn) {
+  async function vote(pollId, idx, btn) {
+    const u = getUser();
+    const voterId = u ? u.id : ('guest_' + (localStorage.getItem('ms_guest_id') || (() => { const g = Date.now(); localStorage.setItem('ms_guest_id', g); return g; })()));
     localStorage.setItem('vote_' + pollId, idx);
-    btn.parentElement.querySelectorAll('.poll-opt').forEach((b, i) => {
-      b.classList.toggle('voted', i === idx);
-      b.innerText = (i === idx ? '✅ ' : '') + b.innerText.replace('✅ ', '');
-    });
-    showToast("🗳️ Ваш голос учтён!");
+    await fbPut(`votes/${pollId}/${voterId}`, idx);
+    showToast("🗳️ Ваш голос сохранён в облаке!");
+    fetch('data.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).then(renderData);
   }
 
-  // Отправка заявки в Discord
+  // Отправка заявки в Discord + сохранение в Firebase
   document.getElementById('smpForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const status = document.getElementById('statusMessage');
     const nick = document.getElementById('nickname').value;
     const ds = document.getElementById('discordTag').value;
+    const age = document.getElementById('age').value;
+    const about = document.getElementById('about').value;
     const payload = {
       embeds: [{
         title: "📢 Новая заявка на MineShah!",
@@ -819,8 +877,8 @@
         fields: [
           { name: "Ник в Minecraft", value: nick, inline: true },
           { name: "Discord", value: ds, inline: true },
-          { name: "Возраст", value: document.getElementById('age').value, inline: true },
-          { name: "О себе и планах", value: document.getElementById('about').value }
+          { name: "Возраст", value: age, inline: true },
+          { name: "О себе и планах", value: about }
         ],
         timestamp: new Date()
       }]
@@ -832,9 +890,7 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error();
-      const apps = getJ('ms_sent_apps', []);
-      apps.push({ nick, ds, date: new Date().toLocaleString('ru-RU') });
-      setJ('ms_sent_apps', apps);
+      await fbPost('applications', { nick, ds, age, date: new Date().toLocaleString('ru-RU') });
       status.style.color = "#34d399";
       status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
       this.reset();
@@ -845,3 +901,5 @@
     }
   });
 </script>
+</body>
+</html>
