@@ -468,11 +468,13 @@
   // =========================================================================
   // 8. ПРАВИЛА СЕРВЕРА И СИСТЕМА АККАУНТОВ (DISCORD OAUTH2 + ПАРОЛЬ)
   // =========================================================================
+  document.querySelectorAll('.eye-btn').forEach(b => b.innerHTML = EYE_OPEN);
+
   function togglePass(id, btn) {
     const inp = document.getElementById(id);
     const show = inp.type === 'password';
     inp.type = show ? 'text' : 'password';
-    btn.textContent = show ? '🙈' : '👁';
+    btn.innerHTML = show ? EYE_SHUT : EYE_OPEN;
   }
 
   function openAuthDrawer(mode) {
