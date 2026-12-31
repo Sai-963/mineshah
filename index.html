@@ -317,7 +317,8 @@
 <script>
   const DISCORD_CLIENT_ID = "1588177369708109958";
   const REDIRECT_URI = window.location.origin + window.location.pathname;
-  const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
+  const DS_API = "https://discord.com";
+  const WH_URL = DS_API + "/webhooks/1512757947233599589/VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
   const INVITE_URL = "https://discord.gg" + "xcbxRdppr";
 
   document.getElementById('discordCard').href = INVITE_URL;
@@ -366,11 +367,10 @@
 
   // Вход через Discord
   function loginDiscord() {
-    if (DISCORD_CLIENT_ID === "ВСТАВЬ_СЮДА_CLIENT_ID") {
-      return showToast("⚠️ Админ ещё не подключил Discord Client ID");
-    }
-    const url = `https://discord.com{DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
-    window.location.href = url;
+    const authUrl = DS_API + "/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID
+      + "&redirect_uri=" + encodeURIComponent(REDIRECT_URI)
+      + "&response_type=token&scope=identify";
+    window.location.href = authUrl;
   }
 
   async function checkDiscordAuth() {
@@ -378,20 +378,20 @@
     let token = hash.get('access_token') || localStorage.getItem('ds_token');
     if (hash.get('access_token')) {
       localStorage.setItem('ds_token', token);
-      history.replaceState(null, null, ' ');
+      history.replaceState(null, null, window.location.pathname);
     }
     if (!token) return;
 
     try {
-      const res = await fetch('https://discord.com', {
-        headers: { Authorization: `Bearer ${token}` }
+      const res = await fetch(DS_API + "/users/@me", {
+        headers: { Authorization: "Bearer " + token }
       });
       if (!res.ok) return localStorage.removeItem('ds_token');
       const user = await res.json();
       const btn = document.getElementById('authBtn');
       const avatar = user.avatar
-        ? `https://discordapp.com{user.id}/${user.avatar}.png`
-        : `https://discordapp.com`;
+        ? "https://discordapp.com" + user.id + "/" + user.avatar + ".png"
+        : "https://discordapp.com";
       btn.innerHTML = `<img src="${avatar}"> <span>${user.username}</span>`;
       btn.onclick = () => { localStorage.removeItem('ds_token'); location.reload(); };
       document.getElementById('discordTag').value = `${user.username} (ID: ${user.id})`;
@@ -399,7 +399,7 @@
   }
   checkDiscordAuth();
 
-  // Отрисовка разделов из data.json (без выдуманных заглушек)
+  // Отрисовка разделов из data.json
   function renderData(data) {
     const crafts = data.crafts || [];
     document.getElementById('craftsList').innerHTML = crafts.length
