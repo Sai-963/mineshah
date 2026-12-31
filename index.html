@@ -169,6 +169,7 @@
 <main>
   <!-- СТРАНИЦА 1: ГЛАВНАЯ / ИНФОРМАЦИЯ -->
   <div id="home" class="page active">
+      <div id="globalBanner"></div>
     <h1>MineShah — ванильный сервер.</h1>
     <p class="subtitle">Правила, подключение, кастомные крафты и игровые механики.</p>
 
@@ -339,6 +340,51 @@
   </div>
   <div id="ms-drawer-body"></div>
 </div>
+
+  <div id="adminNavGroup" style="display:none;">
+    <div class="nav-group" style="color:#fbbf24;">👑 Управление (Создатель)</div>
+    <button class="nav-item" onclick="goPage('stats', this)">📊 Статистика</button>
+    <button class="nav-item" onclick="goPage('console', this)">💻 Консоль</button>
+  </div>
+
+  <!-- СТРАНИЦА ДЛЯ СОЗДАТЕЛЯ: СТАТИСТИКА -->
+  <div id="stats" class="page">
+    <h1>📊 Статистика портала</h1>
+    <p class="subtitle">Доступно только создателю (sai963369skorpun@gmail.com).</p>
+    <div id="statsContent"></div>
+  </div>
+
+  <!-- СТРАНИЦА ДЛЯ СОЗДАТЕЛЯ: КОНСОЛЬ -->
+  <div id="console" class="page">
+    <h1>💻 Консоль управления</h1>
+    <p class="subtitle">Командная строка для объявлений и генератор записей в data.json.</p>
+
+    <div class="card" style="background:#0f1113; border-color:#333;">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Терминал MineShah (введите <code>/help</code> для списка команд):</div>
+      <div id="termLog" style="font-family:monospace; font-size:13px; background:#090a0b; padding:12px; border-radius:8px; max-height:180px; overflow-y:auto; margin-bottom:10px; color:#d4d4d8;">
+        <div>[SYSTEM] Консоль инициализирована. Ожидание команд...</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="termInput" placeholder="/announce Технические работы в 19:00" style="font-family:monospace;" onkeydown="if(event.key==='Enter') runCmd()">
+        <button class="btn-primary" style="width:auto; margin:0; padding:0 18px;" onclick="runCmd()">Выполнить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">📦 Добавить контент в data.json</h3>
+      <label>Что добавляем?</label>
+      <select id="genType" onchange="renderGenFields()" style="width:100%; background:#161618; border:1px solid var(--border); color:var(--text); padding:10px; border-radius:8px;">
+        <option value="posts">📰 Новость / Обновление</option>
+        <option value="crafts">田 Кастомный крафт</option>
+        <option value="mechanics">⚙️ Уникальная механика</option>
+        <option value="events">🎉 Ивент</option>
+        <option value="polls">📊 Голосование</option>
+      </select>
+      <div id="genFields"></div>
+      <button class="btn-primary" onclick="generateJsonSnippet()">Сформировать и скопировать код</button>
+      <textarea id="genOutput" rows="6" readonly style="margin-top:12px; font-family:monospace; font-size:12px; display:none;"></textarea>
+    </div>
+  </div>
 
 <div id="toast"></div>
 <script>
