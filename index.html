@@ -407,22 +407,18 @@
 </div>
 <script>
   // =========================================================================
-  // 7. КОНФИГУРАЦИЯ, FIREBASE И ПУЛЬС ОНЛАЙНА НА САЙТЕ
+  // 1. НАСТРОЙКИ, FIREBASE И СОЦСЕТИ
   // =========================================================================
   const CLIENT_ID = "1588177369708109958";
   const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
-  const SITE_URL = "https://" + "sai-963.github.io" + "/mineshah/";
+  const SITE_URL = "https://github.io" + "/mineshah/";
   const FB_URL = "https://mineshah-ba0a6-default-rtdb.europe-west1." + "firebasedatabase.app";
-  const DEFAULT_AVA = "https://" + "discordapp.com" + "/embed/avatars/0.png";
+  const DEFAULT_AVA = "https://discordapp.com" + "/embed/avatars/0.png";
   const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
 
-  // Ссылки на соцсети (замени Telegram и TikTok на свои)
-  document.getElementById('discordCard').href = "https://discord.gg" + "xcbxRdppr";
-  document.getElementById('tgCard').href = "https://" + "t.me/mineshah";
-  document.getElementById('ttCard').href = "https://" + "tiktok.com";
-
-  const EYE_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const EYE_SHUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  if (document.getElementById('discordCard')) document.getElementById('discordCard').href = "https://discord.gg" + "xcbxRdppr";
+  if (document.getElementById('tgCard')) document.getElementById('tgCard').href = "https://t.me" + "servermainshah";
+  if (document.getElementById('ttCard')) document.getElementById('ttCard').href = "https://tiktok.com" + "@mineshah.official?_r=1&_t=ZS-9Cgpv6cUm7b";
 
   const getJ = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
   const setJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -433,15 +429,13 @@
   async function fbPost(p, d) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch {} }
   async function fbDel(p) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'DELETE' }); } catch {} }
 
-  // Счётчик визитов + пульс активных пользователей онлайн (обновляется каждые 25 сек)
   const SESSION_ID = sessionStorage.getItem('ms_sid') || (() => { const s = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); sessionStorage.setItem('ms_sid', s); return s; })();
   (async () => { const v = await fbGet('stats/visits'); await fbPut('stats/visits', (typeof v === 'number' ? v : 0) + 1); })();
   function sendHeartbeat() { const u = getUser(); fbPut('presence/' + SESSION_ID, { ts: Date.now(), name: u ? u.username : 'Гость' }); }
-  sendHeartbeat();
-  setInterval(sendHeartbeat, 25000);
 
   function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.innerText = msg; t.style.display = 'block';
     clearTimeout(window._msT); window._msT = setTimeout(() => t.style.display = 'none', 3000);
   }
@@ -454,7 +448,8 @@
   function goPage(id, btn) {
     if (id === 'admin' && !isCreator()) return showToast("⛔ Доступно только Создателю!");
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     else { const m = document.querySelector(`.nav-item[onclick*="'${id}'"]`); if (m) m.classList.add('active'); }
@@ -466,15 +461,56 @@
     document.getElementById('onlineStatus').innerText = d.online ? `🟢 Онлайн: ${d.players.online} / ${d.players.max} игроков` : "🔴 Сервер сейчас оффлайн";
   }).catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
   // =========================================================================
-  // 8. ПРАВИЛА СЕРВЕРА И СИСТЕМА АККАУНТОВ (DISCORD OAUTH2 + ПАРОЛЬ)
+  // 2. ПРАВИЛА СЕРВЕРА, АККАУНТЫ И ОТПРАВКА ЗАЯВКИ
   // =========================================================================
-  document.querySelectorAll('.eye-btn').forEach(b => b.innerHTML = EYE_OPEN);
+  const RULES_DATA = [
+    { title: "1. Общие положения", open: true, items: ["1.1 Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.", "1.2 Администрация вправе изменять правила с уведомлением игроков.", "1.3 Управление игровыми процессами ведётся администрацией по своему усмотрению.", "1.4 Запрещено распространять информацию, нарушающую законодательство РФ.", "1.5 Администрация сама выбирает вид и длительность наказания."] },
+    { title: "2. Игровой процесс и экономика", open: false, items: ["2.1 Запрещены оскорбительные постройки, застройка чужих регионов и лаг-машины.", "2.2 Запрещено намеренно мешать нормальной игре других участников.", "2.3 Запрещена реклама сторонних проектов в любом виде.", "2.4 Запрещены читы и моды, дающие преимущество (мини-карта, Freecam, авто-кликеры).", "2.5 Недопустимо разглашение личных данных игроков (адреса, фото, телефоны, IP).", "2.6 Запрещены ловушки и трапки против других игроков.", "2.7 Запрещено использование багов и дюпов.", "2.8 Запрещена продажа игровых ресурсов за реальные деньги.", "2.9 Запрещено убийство игроков без их согласия.", "2.10 Запрещены кража, гриферство и порча чужих построек.", "2.11 Запрещён вход или просмотр закрытых админом территорий.", "2.12 Единая валютная единица сервера — «ар» (алмазная руда). Другие валюты запрещены.", "2.13 Разногласия между игроками решаются судом; невыполнение решения наказывается."] },
+    { title: "3. Атмосфера и поддержка", open: false, items: ["3.1 Дома, базы, хранилища и авто-фермы желательно строить красиво.", "3.2 Админы открыты к диалогу — всегда можно договориться.", "3.3 Официального доната нет, но сервер можно поддержать добровольно.", "3.4 Сервер держится на одном админе, который всегда готов помочь.", "3.5 За общественные фермы и репорты багов выдаются игровые награды.", "3.6 По вопросам кастомных механик, моделей и текстур обращайтесь к администрации."] }
+  ];
+  document.getElementById('rulesContainer').innerHTML = RULES_DATA.map(g => `<details ${g.open ? 'open' : ''}><summary>${g.title}</summary><ul>${g.items.map(i => `<li><b>${i.split(' ')[0]}</b> ${i.slice(i.indexOf(' ') + 1)}</li>`).join('')}</ul></details>`).join('');
 
-  function togglePass(id, btn) {
-    const inp = document.getElementById(id);
-    const show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    btn.innerHTML = show ? EYE_SHUT : EYE_OPEN;
+  function getUser() { const id = localStorage.getItem('ms_active_uid'); return id ? (getJ('ms_accounts', {})[id] || null) : null; }
+  function isCreator() { const u = getUser(); return !!(u && (u.discordVerifiedEmail || u.email || '').toLowerCase().trim() === CREATOR_EMAIL.toLowerCase()); }
+  function getRank(u) { return !u ? 'Гость' : (isCreator() ? '👑 Создатель MineShah' : 'Игрок'); }
+
+  function renderNavbar() {
+    const u = getUser(), btn = document.getElementById('authBtn'), dsInput = document.getElementById('discordTag');
+    document.getElementById('adminNavGroup').style.display = isCreator() ? 'block' : 'none';
+    if (u) {
+      btn.innerHTML = `<img src="${u.avatar || DEFAULT_AVA}"> <span>${u.username}</span>`;
+      btn.onclick = () => openAuthDrawer('profile');
+      if (dsInput) dsInput.value = `@${u.tag} (ID: ${u.id})`;
+    } else {
+      btn.innerHTML = '🔐 Вход / Регистрация';
+      btn.onclick = () => openAuthDrawer('auth');
+    }
+  }
+
+  function startDiscordOAuth() {
+    window.location.href = "https://" + "discord.com" + "/oauth2/authorize?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(SITE_URL) + "&response_type=token&scope=identify%20email";
+  }
+
+  function checkOAuth() {
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('access_token');
+    if (!token) return;
+    history.replaceState(null, null, window.location.pathname);
+    fetch("https://" + "discord.com" + "/api/users/@me", { headers: { authorization: "Bearer " + token } }).then(r => r.json()).then(async du => {
+      if (!du.id) return;
+      const ava = du.avatar ? ("https://" + "discordapp.com" + "/avatars/" + du.id + "/" + du.avatar + ".png") : DEFAULT_AVA;
+      const pending = { id: du.id, username: du.global_name || du.username, tag: du.username, email: du.email || '', verified: !!du.verified, avatar: ava };
+      const localAccs = getJ('ms_accounts', {}), existing = (await fbGet('users/' + du.id)) || localAccs[du.id];
+      if (existing) {
+        existing.avatar = ava; existing.username = pending.username;
+        if (pending.verified && pending.email) existing.discordVerifiedEmail = pending.email;
+        localAccs[du.id] = existing; setJ('ms_accounts', localAccs);
+        await fbPut('users/' + du.id, existing); localStorage.setItem('ms_active_uid', du.id);
+        renderNavbar(); sendHeartbeat(); loadAllContent(); showToast("✅ Вход выполнен: " + pending.username);
+      } else {
+        sessionStorage.setItem('ms_pending_dc', JSON.stringify(pending));
+        openAuthDrawer('register');
+      }
+    });
   }
 
   function openAuthDrawer(mode) {
@@ -495,12 +531,10 @@
       document.getElementById('rg-name').textContent = pd.username;
       document.getElementById('rg-tag').textContent = '@' + pd.tag;
       const emInp = document.getElementById('rg-email');
-      emInp.value = pd.email || '';
-      emInp.readOnly = !!(pd.verified && pd.email);
+      emInp.value = pd.email || ''; emInp.readOnly = !!(pd.verified && pd.email);
       document.getElementById('auth-view-reg').style.display = 'block';
     } else if (mode === 'profile') {
-      const u = getUser();
-      if (!u) return openAuthDrawer('auth');
+      const u = getUser(); if (!u) return openAuthDrawer('auth');
       title.textContent = '👤 Профиль игрока';
       document.getElementById('pr-ava').src = u.avatar || DEFAULT_AVA;
       document.getElementById('pr-name').textContent = u.username;
@@ -512,8 +546,7 @@
   }
 
   async function doLogin() {
-    const q = document.getElementById('lg-login').value.trim().toLowerCase();
-    const p = document.getElementById('lg-pass').value;
+    const q = document.getElementById('lg-login').value.trim().toLowerCase(), p = document.getElementById('lg-pass').value;
     const all = Object.values({ ...getJ('ms_accounts', {}), ...(await fbGet('users') || {}) });
     const found = all.find(a => a.username.toLowerCase() === q || a.tag.toLowerCase() === q || (a.email && a.email.toLowerCase() === q));
     if (!found || found.passwordHash !== hashP(p)) return showToast('❌ Неверный логин или пароль');
@@ -541,8 +574,23 @@
     localStorage.removeItem('ms_active_uid');
     renderNavbar(); loadAllContent(); closeAuthDrawer(); goPage('home'); showToast('👋 Вы вышли');
   }
+
+  document.getElementById('smpForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const status = document.getElementById('statusMessage');
+    const nick = document.getElementById('nickname').value, ds = document.getElementById('discordTag').value, age = document.getElementById('age').value, about = document.getElementById('about').value;
+    const payload = { embeds: [{ title: "📢 Новая заявка на MineShah!", color: 3462041, fields: [{ name: "Ник в Minecraft", value: nick, inline: true }, { name: "Discord", value: ds, inline: true }, { name: "Возраст", value: age, inline: true }, { name: "О себе и планах", value: about }], timestamp: new Date() }] };
+    try {
+      const res = await fetch(WH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error();
+      await fbPost('applications', { nick, ds, age, date: new Date().toLocaleString('ru-RU') });
+      status.style.color = "#34d399"; status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
+      this.reset();
+      setTimeout(() => window.location.href = document.getElementById('discordCard').href, 2000);
+    } catch { status.style.color = "#f87171"; status.innerText = "❌ Ошибка отправки."; }
+  });
   // =========================================================================
-  // 9. АДМИН-ПАНЕЛЬ: КОНСОЛЬ, ПУБЛИКАЦИЯ В 1 КЛИК И РАСШИРЕННАЯ СТАТИСТИКА
+  // 3. АДМИН-ПАНЕЛЬ, КОНСОЛЬ, РАСШИРЕННАЯ СТАТИСТИКА И ПЛАВАЮЩАЯ ГАЛЕРЕЯ
   // =========================================================================
   function switchAdminTab(tab, btn) {
     ['pub', 'cmd', 'stat'].forEach(t => document.getElementById('adm-' + t).style.display = (t === tab ? 'block' : 'none'));
@@ -586,11 +634,11 @@
   function renderGenFields() {
     const type = document.getElementById('genType').value, box = document.getElementById('genFields');
     if (type === 'posts') box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
-    else if (type === 'crafts') box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов через запятую (можно писать текст или путь к картинке, напр. img/diamond.jpg):</label><input id="g_grid" placeholder=",img/glass.jpg,,img/glass.jpg,Рамка,img/glass.jpg,,img/glass.jpg,"><label>Результат (текст или путь к .jpg):</label><input id="g_res" placeholder="img/frame.jpg">`;
+    else if (type === 'crafts') box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов через запятую (текст или путь к .jpg, напр: ,img/glass.jpg,,img/glass.jpg,Рамка,img/glass.jpg,,img/glass.jpg,):</label><input id="g_grid"><label>Результат (текст или путь к .jpg):</label><input id="g_res" placeholder="img/frame.jpg">`;
     else if (type === 'mechanics') box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
     else if (type === 'events') box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">`;
     else if (type === 'polls') box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">`;
-    else if (type === 'shots') box.innerHTML = `<label>Путь или ссылка на картинку (.jpg / .png):</label><input id="g_url" placeholder="img/spawn.jpg"><label>Подпись к скриншоту:</label><input id="g_cap" placeholder="Спавн сервера">`;
+    else if (type === 'shots') box.innerHTML = `<label>Путь или ссылка на картинку (.jpg):</label><input id="g_url" placeholder="img/spawn.jpg"><label>Подпись:</label><input id="g_cap" placeholder="Спавн сервера">`;
   }
 
   async function publishToFirebase() {
@@ -608,7 +656,7 @@
     else if (type === 'shots') { obj = { id, url: document.getElementById('g_url').value.trim(), cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Укажите путь к картинке!"); }
 
     await fbPut(`content/${type}/${obj.id}`, obj);
-    renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано на сайте!");
+    renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано!");
   }
 
   async function deleteContentItem(type, id) {
@@ -642,7 +690,7 @@
         <h3 style="margin-top:0;">📊 Итоги последних опросов</h3>
         ${pollsList.length ? pollsList.map(pl => {
           const pv = (votes && votes[pl.id]) || {}, total = Object.keys(pv).length;
-          return `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);"><b>${pl.question}</b> <small style="color:var(--muted);">(Всего голосов: ${total})</small>${pl.options.map((o, i) => {
+          return `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);"><b>${pl.question}</b> <small style="color:var(--muted);">(Голосов: ${total})</small>${pl.options.map((o, i) => {
             const c = Object.values(pv).filter(v => v === i).length, pct = total ? Math.round((c / total) * 100) : 0;
             return `<div style="font-size:13px; margin-top:4px;">${o}: <b>${c}</b> (${pct}%)</div>`;
           }).join('')}</div>`;
@@ -662,9 +710,6 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mineshah_${new Date().toISOString().slice(0, 10)}.json`; a.click();
   }
 
-  // =========================================================================
-  // 10. ОТРИСОВКА КОНТЕНТА (КРАФТЫ С JPG, ПЛАВАЮЩИЕ СКРИНШОТЫ И SVG-ИКОНКИ)
-  // =========================================================================
   const isImg = s => /\.(jpg|jpeg|png|webp|gif)$/i.test(s) || s.startsWith('http') || s.startsWith('img/');
   const renderSlot = s => !s ? '' : (isImg(s) ? `<img src="${s}" alt="">` : s);
 
@@ -700,7 +745,6 @@
       }).join('')}</div>`;
     }).join('') : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
 
-    // Плавающая галерея скриншотов в 2 колонки в разнобой
     const shots = Object.values(content.shots || {});
     if (!shots.length) {
       document.getElementById('shotsList').innerHTML = `<div class="empty-state">Сейчас скриншотов нет.</div>`;
@@ -719,8 +763,9 @@
     showToast("🗳️ Ваш голос учтён!"); await loadAllContent();
   }
 
-<script>
-(function() {
+  // =========================================================================
+  // 4. СГЛАЖЕННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ И ГЛАЗИКИ ПАРОЛЯ
+  // =========================================================================
   const EYE_O = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_C = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -757,8 +802,8 @@
     for (const [emo, svg] of Object.entries(ICONS)) if (h.includes(emo)) h = h.replace(emo, svg);
     el.innerHTML = h;
   });
-})();
+
+  renderNavbar(); sendHeartbeat(); setInterval(sendHeartbeat, 25000); loadBanner(); loadAllContent(); checkOAuth();
 </script>
 </body>
 </html>
-
