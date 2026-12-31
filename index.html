@@ -270,9 +270,9 @@
     <div class="link-card" onclick="goPage('shots')"><span>🖼️ Галерея скриншотов</span><span>›</span></div>
 
     <div class="socials-grid">
-      <a id="discordCard" href="#" target="_blank" class="soc-btn soc-ds">💬 Discord-сервер</a>
-      <a id="https://t.me/servermainshah" href="#" target="_blank" class="soc-btn soc-tg">✈️ Telegram-канал</a>
-      <a id="https://www.tiktok.com/@mineshah.official?_r=1&_t=ZS-9Cgpv6cUm7b" href="#" target="_blank" class="soc-btn soc-tt">🎵 TikTok проекта</a>
+      <a id="discordCard" href="https://discord.gg" target="_blank" rel="noopener" class="soc-btn soc-ds">💬 Discord-сервер</a>
+      <a id="tgCard" href="https://t.me/servermainshah" target="_blank" rel="noopener" class="soc-btn soc-tg">✈️ Telegram-канал</a>
+      <a id="ttCard" href="https://www.tiktok.com/@mineshah.official?_r=1&_t=ZS-9Cgpv6cUm7b" target="_blank" rel="noopener" class="soc-btn soc-tt">🎵 TikTok проекта</a>
     </div>
   </div>
   <div id="rules" class="page">
@@ -356,7 +356,8 @@
       <input id="lg-login" placeholder="Ник, тег или почта...">
       <div class="pass-wrap" style="margin-top:8px;">
         <input id="lg-pass" type="password" placeholder="Пароль...">
-        <button type="button" class="eye-btn" onclick="togglePass('lg-pass', this)">👁</button>
+          <button type="button" class="eye-btn" data-eye="lg-pass" onclick="togglePass('lg-pass', this)"></button>
+
       </div>
       <button type="button" class="btn-primary" onclick="doLogin()">Войти</button>
     </div>
@@ -377,11 +378,11 @@
       <input id="rg-email" placeholder="Ваша почта...">
       <div class="pass-wrap" style="margin-top:8px;">
         <input id="rg-p1" type="password" placeholder="Придумайте пароль (от 4 символов)...">
-        <button type="button" class="eye-btn" onclick="togglePass('rg-p1', this)">👁</button>
+        <button type="button" class="eye-btn" data-eye="rg-p1" onclick="togglePass('rg-p1', this)"></button>
       </div>
       <div class="pass-wrap" style="margin-top:8px;">
         <input id="rg-p2" type="password" placeholder="Повторите пароль...">
-        <button type="button" class="eye-btn" onclick="togglePass('rg-p2', this)">👁</button>
+        <button type="button" class="eye-btn" data-eye="rg-p1" onclick="togglePass('rg-p1', this)"></button>
       </div>
       <button type="button" class="btn-primary" onclick="doRegister()">Создать аккаунт</button>
     </div>
