@@ -3,355 +3,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MineShah — Ванильный сервер Minecraft</title>
+<title>MineShah | WIKI</title>
 <style>
   :root {
-    --bg1: #0b665e;
-    --bg2: #031c1a;
-    --card: #1f2424;
-    --accent: #10b981;
+    --bg: #161618;
+    --sidebar: #1e1e20;
+    --card: #222225;
+    --border: #2e2e32;
+    --text: #ececed;
+    --muted: #9a9aa0;
+    --accent: #34d399;
     --discord: #5865F2;
   }
   * { box-sizing: border-box; }
   body {
-    background: radial-gradient(circle at center, var(--bg1) 0%, var(--bg2) 100%) fixed;
-    color: #e5e7eb;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
-    padding: 0 15px 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
   }
-  nav {
-    position: sticky;
-    top: 10px;
-    z-index: 100;
-    background: rgba(20, 26, 26, 0.94);
-    backdrop-filter: blur(8px);
-    padding: 10px 14px;
-    border-radius: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    align-items: center;
-    max-width: 840px;
-    width: 100%;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-    border: 1px solid #2d3737;
-    margin-top: 12px;
+  /* Верхняя панель */
+  .topbar {
+    position: sticky; top: 0; z-index: 90;
+    background: rgba(22, 22, 24, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .tab-btn {
-    background: transparent;
-    color: #cbd5e1;
-    border: none;
-    padding: 8px 13px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-    transition: 0.2s;
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .menu-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; font-size: 18px; cursor: pointer;
   }
-  .tab-btn:hover, .tab-btn.active {
-    background: var(--accent);
-    color: #042f2e;
-  }
+  .brand { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--muted); font-weight: 400; }
   .auth-btn {
-    background: var(--discord);
-    color: #fff;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
+    background: var(--discord); color: #fff; border: none;
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
   }
-  .auth-btn img { width: 22px; height: 22px; border-radius: 50%; }
-  main { max-width: 720px; width: 100%; margin-top: 24px; }
-  header { text-align: center; margin-bottom: 24px; }
-  h1 { color: #34d399; margin: 10px 0; font-size: 2.2rem; }
-  h2 { color: #34d399; margin-top: 0; }
-  .status-bar {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    align-items: center;
-    background: rgba(0,0,0,0.35);
-    padding: 10px 16px;
-    border-radius: 12px;
-    border: 1px solid #2d3737;
+  .auth-btn img { width: 20px; height: 20px; border-radius: 50%; }
+
+  /* Боковое меню (Drawer) */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 95; display: none;
   }
-  .ip {
-    background: #2d3333;
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    color: #fde047;
-    font-weight: bold;
+  .overlay.open { display: block; }
+  aside {
+    position: fixed; top: 0; left: -290px; width: 280px; height: 100%;
+    background: var(--sidebar); border-right: 1px solid var(--border);
+    z-index: 100; transition: 0.25s ease; padding: 16px; overflow-y: auto;
   }
-  .badge {
-    background: #064e3b;
-    color: #6ee7b7;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: bold;
+  aside.open { left: 0; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .close-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+  .nav-group { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; margin: 18px 0 8px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    background: transparent; border: none; color: var(--text);
+    padding: 9px 12px; border-radius: 8px; font-size: 14px; text-align: left; cursor: pointer;
   }
-  .card {
-    background: var(--card);
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 18px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    border: 1px solid #2e3636;
+  .nav-item:hover, .nav-item.active { background: #2a2a2e; color: var(--accent); font-weight: 600; }
+
+  /* Основной контент */
+  main { max-width: 740px; margin: 0 auto; padding: 24px 16px 60px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  h1 { font-size: 28px; margin: 0 0 8px; line-height: 1.25; }
+  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+
+  /* Плашки-уведомления (Callouts как в GitBook) */
+  .callout {
+    padding: 14px 16px; border-radius: 10px; margin-bottom: 16px;
+    border: 1px solid var(--border); font-size: 14px;
   }
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
-  details {
-    background: #262c2c;
-    padding: 12px 15px;
-    border-radius: 8px;
-    margin-bottom: 10px;
-    border: 1px solid #353e3e;
+  .callout-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+  .callout-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
+  .callout-ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+  .callout-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .callout ul { margin: 6px 0 0; padding-left: 18px; color: var(--text); }
+
+  /* Карточки-кнопки навигации (как внизу скриншота) */
+  .link-card {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 14px 16px; border-radius: 10px; margin-bottom: 10px;
+    color: var(--text); text-decoration: none; cursor: pointer; font-weight: 500;
   }
-  summary { font-weight: bold; cursor: pointer; color: #6ee7b7; }
-  details ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.55; font-size: 14px; }
-  form { display: flex; flex-direction: column; }
-  label { margin-top: 12px; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+  .link-card:hover { border-color: #45454b; background: #27272b; }
+
+  /* Формы, IP и аккордеон */
+  .ip-box {
+    display: inline-flex; align-items: center; gap: 10px; background: var(--card);
+    border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; font-family: monospace; font-size: 15px; color: var(--accent); margin-bottom: 16px;
+  }
+  details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+  summary { font-weight: 600; cursor: pointer; }
+  details ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: #d4d4d8; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
   input, textarea {
-    background: #2b3131;
-    border: 1px solid #3f4848;
-    color: #fff;
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 15px;
-    width: 100%;
+    width: 100%; background: #161618; border: 1px solid var(--border);
+    color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px;
   }
-  .submit-btn {
-    background: var(--accent);
-    color: #042f2e;
-    border: none;
-    padding: 12px;
-    margin-top: 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #052e16; border: none;
+    padding: 12px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 16px;
   }
-  .discord-link {
-    display: block;
-    text-align: center;
-    background: var(--discord);
-    color: #fff;
-    text-decoration: none;
-    padding: 13px;
-    margin-top: 14px;
-    border-radius: 10px;
-    font-weight: bold;
-  }
-  .craft-box { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 12px; }
   .grid-3x3 {
-    display: grid;
-    grid-template-columns: repeat(3, 56px);
-    grid-template-rows: repeat(3, 56px);
-    gap: 4px;
-    background: #141818;
-    padding: 6px;
-    border-radius: 8px;
-    border: 2px solid #3f4848;
+    display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px);
+    gap: 4px; background: #121214; padding: 6px; border-radius: 8px; border: 1px solid var(--border);
   }
   .slot {
-    background: #2c3333;
-    border: 1px solid #475252;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 10px;
-    padding: 2px;
-    color: #e2e8f0;
-    word-break: break-word;
-  }
-  .tag {
-    display: inline-block;
-    background: #065f46;
-    color: #a7f3d0;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 6px;
+    background: #26262a; border: 1px solid #38383e; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 2px;
   }
   .poll-opt {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: #2b3131;
-    color: #fff;
-    border: 1px solid #424d4d;
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin-top: 8px;
-    cursor: pointer;
-    font-size: 14px;
+    display: block; width: 100%; text-align: left; background: #161618;
+    border: 1px solid var(--border); color: var(--text); padding: 10px 14px;
+    border-radius: 8px; margin-top: 8px; cursor: pointer;
   }
-  .poll-opt.voted { border-color: var(--accent); background: #064e3b; font-weight: bold; }
+  .poll-opt.voted { border-color: var(--accent); background: rgba(16, 185, 129, 0.15); font-weight: 600; }
+  .empty-state { color: var(--muted); font-style: italic; padding: 12px 0; }
   #toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--accent);
-    color: #042f2e;
-    padding: 12px 18px;
-    border-radius: 10px;
-    font-weight: bold;
-    display: none;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    z-index: 200;
+    position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #052e16;
+    padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 200;
   }
 </style>
 </head>
 <body>
 
-<nav>
-  <button class="tab-btn active" onclick="openTab('home', this)">🏠 Главная</button>
-  <button class="tab-btn" onclick="openTab('wiki', this)">⚒️ Крафты и Механики</button>
-  <button class="tab-btn" onclick="openTab('news', this)">📰 Посты и Обновления</button>
-  <button class="tab-btn" onclick="openTab('events', this)">🎉 Ивенты и Опросы</button>
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
+    <div class="brand">⚔️ MineShah <span>| WIKI</span></div>
+  </div>
   <button id="authBtn" class="auth-btn" onclick="loginDiscord()">Войти через Discord</button>
-</nav>
+</div>
 
+<div id="overlay" class="overlay" onclick="toggleMenu(false)"></div>
+
+<aside id="drawer">
+  <div class="drawer-head">
+    <div class="brand">⚔️ MineShah <span>| WIKI</span></div>
+    <button class="close-btn" onclick="toggleMenu(false)">✕</button>
+  </div>
+
+  <div class="nav-group">О проекте</div>
+  <button class="nav-item active" onclick="goPage('home', this)">ℹ️ Информация и вход</button>
+  <button class="nav-item" onclick="goPage('rules', this)">📜 Правила сервера</button>
+  <button class="nav-item" onclick="goPage('apply', this)">📝 Подать заявку</button>
+
+  <div class="nav-group">Игровые механики</div>
+  <button class="nav-item" onclick="goPage('crafts', this)">田 Кастомные крафты</button>
+  <button class="nav-item" onclick="goPage('mechanics', this)">⚙️ Уникальные механики</button>
+
+  <div class="nav-group">Сообщество</div>
+  <button class="nav-item" onclick="goPage('news', this)">📰 Новости и обновления</button>
+  <button class="nav-item" onclick="goPage('events', this)">🎉 Ивенты</button>
+  <button class="nav-item" onclick="goPage('polls', this)">📊 Голосования</button>
+</aside>
 <main>
-  <header>
-    <h1>⚔ MineShah ⚔</h1>
-    <div class="status-bar">
-      <span>IP: <span class="ip" onclick="copyIP()">5.231.254.202:25753</span></span>
-      <span class="badge">Версия 1.21.11</span>
-      <span id="onlineStatus" class="badge">Загрузка онлайна...</span>
-    </div>
-  </header>
+  <!-- СТРАНИЦА 1: ГЛАВНАЯ / ИНФОРМАЦИЯ -->
+  <div id="home" class="page active">
+    <h1>MineShah — ванильный сервер.</h1>
+    <p class="subtitle">Правила, подключение, кастомные крафты и игровые механики.</p>
 
-  <div id="home" class="tab-content active">
-    <div class="card">
-      <h2>👋 Добро пожаловать на MineShah</h2>
-      <p>Уютное ванильное комьюнити, где каждый может найти друзей, построить проект мечты или создать свою империю.</p>
-      <p><strong>Внимание:</strong> доступ на сервер осуществляется строго по заявкам. Ознакомьтесь с правилами и заполните анкету ниже.</p>
+    <div class="callout callout-danger">
+      <div class="callout-title">⚠️ Доступ строго по заявкам</div>
+      Для игры на проекте необходимо <a href="#" onclick="goPage('apply'); return false;" style="color:#fca5a5; text-decoration:underline;">подать заявку</a> на участие и ознакомиться с правилами.
     </div>
 
-    <div class="card">
-      <h2>📜 Правила сервера</h2>
-      <details open>
-        <summary>1. Общие положения</summary>
-        <ul>
-          <li><b>1.1</b> Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.</li>
-          <li><b>1.2</b> Администрация вправе изменять правила с уведомлением игроков.</li>
-          <li><b>1.3</b> Управление игровыми процессами ведётся администрацией по своему усмотрению.</li>
-          <li><b>1.4</b> Запрещено распространять информацию, нарушающую законодательство РФ.</li>
-          <li><b>1.5</b> Администрация сама выбирает вид и длительность наказания.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>2. Игровой процесс и экономика</summary>
-        <ul>
-          <li><b>2.1</b> Запрещены оскорбительные постройки, застройка чужих регионов и лаг-машины.</li>
-          <li><b>2.2</b> Запрещено намеренно мешать нормальной игре других участников.</li>
-          <li><b>2.3</b> Запрещена реклама сторонних проектов в любом виде.</li>
-          <li><b>2.4</b> Запрещены читы и моды, дающие преимущество (мини-карта, Freecam, авто-кликеры).</li>
-          <li><b>2.5</b> Недопустимо разглашение личных данных игроков (адреса, фото, телефоны, IP).</li>
-          <li><b>2.6</b> Запрещены ловушки и трапки против других игроков.</li>
-          <li><b>2.7</b> Запрещено использование багов и дюпов.</li>
-          <li><b>2.8</b> Запрещена продажа игровых ресурсов за реальные деньги.</li>
-          <li><b>2.9</b> Запрещено убийство игроков без их согласия.</li>
-          <li><b>2.10</b> Запрещены кража, гриферство и порча чужих построек.</li>
-          <li><b>2.11</b> Запрещён вход или просмотр закрытых админом территорий.</li>
-          <li><b>2.12</b> Единая валютная единица сервера — «ар» (алмазная руда). Другие валюты запрещены.</li>
-          <li><b>2.13</b> Разногласия между игроками решаются судом; невыполнение решения наказывается.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>3. Атмосфера и поддержка</summary>
-        <ul>
-          <li><b>3.1</b> Дома, базы, хранилища и авто-фермы желательно строить красиво.</li>
-          <li><b>3.2</b> Админы открыты к диалогу — всегда можно договориться.</li>
-          <li><b>3.3</b> Официального доната нет, но сервер можно поддержать добровольно.</li>
-          <li><b>3.4</b> Сервер держится на одном админе, который всегда готов помочь.</li>
-          <li><b>3.5</b> За общественные фермы и репорты багов выдаются игровые награды.</li>
-          <li><b>3.6</b> По вопросам кастомных механик, моделей и текстур обращайтесь к администрации.</li>
-        </ul>
-      </details>
+    <div class="callout callout-warn">
+      <div class="callout-title">❕ Важная информация перед началом игры</div>
+      <ul>
+        <li><b>Версия игры:</b> Minecraft Java <b>1.21.11</b>.</li>
+        <li><b>Экономика:</b> единая валюта сервера — <b>«ар»</b> (алмазная руда).</li>
+        <li><b>Правосудие:</b> все споры между игроками решаются в суде.</li>
+        <li><b>Поддержка:</b> по вопросам кастомных моделей и текстур пишите администрации.</li>
+      </ul>
     </div>
 
+    <div class="callout callout-ok">
+      <div class="callout-title">✅ Статус сервера и подключение</div>
+      <div id="onlineStatus">Проверка онлайна...</div>
+      <div style="margin-top:10px;">
+        <span class="ip-box" onclick="copyIP()">📋 5.231.254.202:25753</span>
+      </div>
+    </div>
+
+    <div class="link-card" onclick="goPage('rules')">
+      <span>📜 Правила сервера</span>
+      <span>›</span>
+    </div>
+    <div class="link-card" onclick="goPage('apply')">
+      <span>📝 Подать заявку на сервер</span>
+      <span>›</span>
+    </div>
+    <div class="link-card" onclick="goPage('crafts')">
+      <span>田 Кастомные крафты</span>
+      <span>›</span>
+    </div>
+    <a id="discordCard" href="https://discord.gg" target="_blank" class="link-card">
+      <span>💬 Наш Discord-сервер</span>
+      <span>↗</span>
+    </a>
+  </div>
+
+  <!-- СТРАНИЦА 2: ПРАВИЛА -->
+  <div id="rules" class="page">
+    <h1>Правила сервера</h1>
+    <p class="subtitle">Регистрируясь на MineShah, вы автоматически соглашаетесь со всеми пунктами ниже.</p>
+
+    <details open>
+      <summary>1. Общие положения</summary>
+      <ul>
+        <li><b>1.1</b> Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.</li>
+        <li><b>1.2</b> Администрация вправе изменять правила с уведомлением игроков.</li>
+        <li><b>1.3</b> Управление игровыми процессами ведётся администрацией по своему усмотрению.</li>
+        <li><b>1.4</b> Запрещено распространять информацию, нарушающую законодательство РФ.</li>
+        <li><b>1.5</b> Администрация сама выбирает вид и длительность наказания.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>2. Игровой процесс и экономика</summary>
+      <ul>
+        <li><b>2.1</b> Запрещены оскорбительные постройки, застройка чужих регионов и лаг-машины.</li>
+        <li><b>2.2</b> Запрещено намеренно мешать нормальной игре других участников.</li>
+        <li><b>2.3</b> Запрещена реклама сторонних проектов в любом виде.</li>
+        <li><b>2.4</b> Запрещены читы и моды, дающие преимущество (мини-карта, Freecam, авто-кликеры).</li>
+        <li><b>2.5</b> Недопустимо разглашение личных данных игроков (адреса, фото, телефоны, IP).</li>
+        <li><b>2.6</b> Запрещены ловушки и трапки против других игроков.</li>
+        <li><b>2.7</b> Запрещено использование багов и дюпов.</li>
+        <li><b>2.8</b> Запрещена продажа игровых ресурсов за реальные деньги.</li>
+        <li><b>2.9</b> Запрещено убийство игроков без их согласия.</li>
+        <li><b>2.10</b> Запрещены кража, гриферство и порча чужих построек.</li>
+        <li><b>2.11</b> Запрещён вход или просмотр закрытых админом территорий.</li>
+        <li><b>2.12</b> Единая валютная единица сервера — «ар» (алмазная руда). Другие валюты запрещены.</li>
+        <li><b>2.13</b> Разногласия между игроками решаются судом; невыполнение решения наказывается.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>3. Атмосфера и поддержка</summary>
+      <ul>
+        <li><b>3.1</b> Дома, базы, хранилища и авто-фермы желательно строить красиво.</li>
+        <li><b>3.2</b> Админы открыты к диалогу — всегда можно договориться.</li>
+        <li><b>3.3</b> Официального доната нет, но сервер можно поддержать добровольно.</li>
+        <li><b>3.4</b> Сервер держится на одном админе, который всегда готов помочь.</li>
+        <li><b>3.5</b> За общественные фермы и репорты багов выдаются игровые награды.</li>
+        <li><b>3.6</b> По вопросам кастомных механик, моделей и текстур обращайтесь к администрации.</li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- СТРАНИЦА 3: ЗАЯВКА -->
+  <div id="apply" class="page">
+    <h1>Подать заявку на сервер</h1>
+    <p class="subtitle">Почта поддержки: <b>help.mineshah@gmail.com</b></p>
     <div class="card">
-      <h2>📝 Подать заявку на сервер</h2>
       <form id="smpForm">
         <label>Ваш ник в Minecraft:</label>
         <input type="text" id="nickname" required placeholder="Например: Steve">
         <label>Ваш Discord (заполнится сам при входе сверху):</label>
         <input type="text" id="discordTag" required placeholder="Например: username">
-
         <label>Ваш возраст:</label>
         <input type="number" id="age" required min="10" max="99" placeholder="16">
         <label>Расскажите о себе (планы на сервер):</label>
         <textarea id="about" rows="3" required placeholder="Люблю строить фермы и города..."></textarea>
-        <button type="submit" class="submit-btn">Отправить заявку</button>
+        <button type="submit" class="btn-primary">Отправить заявку</button>
         <p id="statusMessage" style="font-weight:bold; margin-top:12px;"></p>
       </form>
     </div>
-
-    <div class="card">
-      <h2>📬 Связь с администрацией</h2>
-      <p>Поддержка сервера: <b>help.mineshah@gmail.com</b></p>
-      <a href="https://discord.gg" target="_blank" class="discord-link">💬 Присоединиться к нашему Discord</a>
-    </div>
   </div>
 
-  <div id="wiki" class="tab-content">
-    <div class="card">
-      <h2>⚒️ Кастомные крафты</h2>
-      <div id="craftsList"></div>
-    </div>
-    <div class="card">
-      <h2>⚙️ Уникальные механики</h2>
-      <div id="mechanicsList"></div>
-    </div>
+  <!-- ОСТАЛЬНЫЕ РАЗДЕЛЫ ИЗ DATA.JSON -->
+  <div id="crafts" class="page">
+    <h1>Кастомные крафты</h1>
+    <p class="subtitle">Уникальные рецепты верстака на сервере MineShah.</p>
+    <div id="craftsList"></div>
   </div>
 
-  <div id="news" class="tab-content">
-    <div class="card">
-      <h2>📰 Новости и обновления</h2>
-      <div id="postsList"></div>
-    </div>
+  <div id="mechanics" class="page">
+    <h1>Уникальные механики</h1>
+    <p class="subtitle">Особенности геймплея, команды и системы сервера.</p>
+    <div id="mechanicsList"></div>
   </div>
 
-  <div id="events" class="tab-content">
-    <div class="card">
-      <h2>🎉 Предстоящие ивенты</h2>
-      <div id="eventsList"></div>
-    </div>
-    <div class="card">
-      <h2>📊 Голосования игроков</h2>
-      <div id="pollsList"></div>
-    </div>
+  <div id="news" class="page">
+    <h1>Новости и обновления</h1>
+    <p class="subtitle">Свежие изменения и патчноуты проекта.</p>
+    <div id="postsList"></div>
+  </div>
+
+  <div id="events" class="page">
+    <h1>Ивенты</h1>
+    <p class="subtitle">Расписание серверных мероприятий.</p>
+    <div id="eventsList"></div>
+  </div>
+
+  <div id="polls" class="page">
+    <h1>Голосования</h1>
+    <p class="subtitle">Опросы игроков по развитию сервера.</p>
+    <div id="pollsList"></div>
   </div>
 </main>
 
 <div id="toast"></div>
-
 <script>
   const DISCORD_CLIENT_ID = "ВСТАВЬ_СЮДА_CLIENT_ID";
   const REDIRECT_URI = window.location.origin + window.location.pathname;
-  const WH_BASE = "https://discord.com";
-  const WH_PATH = "1512757947233599589/VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
+  const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
   const INVITE_URL = "https://discord.gg" + "xcbxRdppr";
 
-  document.querySelector('.discord-link').href = INVITE_URL;
+  document.getElementById('discordCard').href = INVITE_URL;
+
+  function toggleMenu(open) {
+    document.getElementById('drawer').classList.toggle('open', open);
+    document.getElementById('overlay').classList.toggle('open', open);
+  }
+
+  function goPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    if (btn) {
+      btn.classList.add('active');
+    } else {
+      const match = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
+      if (match) match.classList.add('active');
+    }
+    toggleMenu(false);
+    window.scrollTo(0, 0);
+  }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -362,26 +350,24 @@
 
   function copyIP() {
     navigator.clipboard.writeText("5.231.254.202:25753");
-    showToast("✅ IP 5.231.254.202:25753 скопирован!");
+    showToast("✅ IP скопирован в буфер обмена!");
   }
 
-  function openTab(id, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-  }
-
+  // Живой онлайн сервера
   fetch("https://mcsrvstat.us")
     .then(r => r.json())
     .then(d => {
       const el = document.getElementById('onlineStatus');
-      el.innerText = d.online ? `🟢 Онлайн: ${d.players.online}/${d.players.max}` : "🔴 Сервер оффлайн";
-    }).catch(() => document.getElementById('onlineStatus').innerText = "⚪ Статус недоступен");
+      el.innerText = d.online
+        ? `🟢 Сервер онлайн: ${d.players.online} / ${d.players.max} игроков`
+        : "🔴 Сервер сейчас оффлайн";
+    })
+    .catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
 
+  // Вход через Discord
   function loginDiscord() {
     if (DISCORD_CLIENT_ID === "ВСТАВЬ_СЮДА_CLIENT_ID") {
-      return showToast("⚠️ Админ ещё не указал Client ID Discord!");
+      return showToast("⚠️ Админ ещё не подключил Discord Client ID");
     }
     const url = `https://discord.com{DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
     window.location.href = url;
@@ -403,7 +389,9 @@
       if (!res.ok) return localStorage.removeItem('ds_token');
       const user = await res.json();
       const btn = document.getElementById('authBtn');
-      const avatar = user.avatar ? `https://discordapp.com{user.id}/${user.avatar}.png` : `https://discordapp.com`;
+      const avatar = user.avatar
+        ? `https://discordapp.com{user.id}/${user.avatar}.png`
+        : `https://discordapp.com`;
       btn.innerHTML = `<img src="${avatar}"> <span>${user.username}</span>`;
       btn.onclick = () => { localStorage.removeItem('ds_token'); location.reload(); };
       document.getElementById('discordTag').value = `${user.username} (ID: ${user.id})`;
@@ -411,57 +399,68 @@
   }
   checkDiscordAuth();
 
-  const fallbackData = {
-    crafts: [{ name: "Невидимая рамка", desc: "Позволяет красиво размещать предметы на блоках.", grid: ["", "Стекло", "", "Стекло", "Рамка", "Стекло", "", "Стекло", ""], result: "Невидимая рамка x4" }],
-    mechanics: [{ title: "Судебная система", desc: "Все споры между игроками решаются на открытом суде при участии администрации." }],
-    posts: [{ tag: "Обновление", date: "31.12.2026", title: "Запуск портала MineShah", text: "Добавили вкладки с крафтами, новостями, опросами и входом через Discord." }],
-    events: [{ title: "Новогодний турнир строителей", date: "05.01.2027 в 18:00 МСК", reward: "32 ара и уникальный префикс" }],
-    polls: [{ id: "poll_1", question: "Какой ивент провести следующим?", options: ["ПвП-турнир на арене", "Поиск кладов на спавне", "Битва строителей"] }]
-  };
-
+  // Отрисовка разделов из data.json (без выдуманных заглушек)
   function renderData(data) {
-    document.getElementById('craftsList').innerHTML = (data.crafts || []).map(c => `
-      <div style="border-top:1px solid #353e3e; padding-top:12px; margin-top:12px;">
-        <strong>${c.name}</strong> — <span style="color:#9ca3af">${c.desc}</span>
-        <div class="craft-box">
-          <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div>
-          <div>➡️ Результат: <b style="color:#6ee7b7">${c.result}</b></div>
-        </div>
-      </div>`).join('');
+    const crafts = data.crafts || [];
+    document.getElementById('craftsList').innerHTML = crafts.length
+      ? crafts.map(c => `
+        <div class="card">
+          <strong>${c.name}</strong>
+          <p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div>
+            <div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div>
+          </div>
+        </div>`).join('')
+      : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
 
-    document.getElementById('mechanicsList').innerHTML = (data.mechanics || []).map(m => `
-      <div style="border-top:1px solid #353e3e; padding-top:10px; margin-top:10px;">
-        <b style="color:#6ee7b7">${m.title}</b><p style="margin:5px 0">${m.desc}</p>
-      </div>`).join('');
+    const mechanics = data.mechanics || [];
+    document.getElementById('mechanicsList').innerHTML = mechanics.length
+      ? mechanics.map(m => `
+        <div class="card">
+          <b style="color:var(--accent); font-size:16px;">${m.title}</b>
+          <p style="margin:6px 0 0;">${m.desc}</p>
+        </div>`).join('')
+      : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
 
-    document.getElementById('postsList').innerHTML = (data.posts || []).map(p => `
-      <div style="border-top:1px solid #353e3e; padding-top:12px; margin-top:12px;">
-        <span class="tag">${p.tag}</span> <small style="color:#9ca3af">${p.date}</small>
-        <h3 style="margin:6px 0">${p.title}</h3><p style="margin:0">${p.text}</p>
-      </div>`).join('');
+    const posts = data.posts || [];
+    document.getElementById('postsList').innerHTML = posts.length
+      ? posts.map(p => `
+        <div class="card">
+          <small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small>
+          <h3 style="margin:6px 0;">${p.title}</h3>
+          <p style="margin:0;">${p.text}</p>
+        </div>`).join('')
+      : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
 
-    document.getElementById('eventsList').innerHTML = (data.events || []).map(e => `
-      <div style="border-top:1px solid #353e3e; padding-top:10px; margin-top:10px;">
-        <b style="color:#fde047">${e.title}</b><br>
-        <small>📅 ${e.date} | 🏆 Награда: ${e.reward}</small>
-      </div>`).join('');
+    const events = data.events || [];
+    document.getElementById('eventsList').innerHTML = events.length
+      ? events.map(e => `
+        <div class="card">
+          <b style="color:#fcd34d; font-size:16px;">${e.title}</b>
+          <p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>
+        </div>`).join('')
+      : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
-    document.getElementById('pollsList').innerHTML = (data.polls || []).map(poll => {
-      const saved = localStorage.getItem('vote_' + poll.id);
-      return `<div style="border-top:1px solid #353e3e; padding-top:12px; margin-top:12px;">
-        <b>${poll.question}</b>
-        ${poll.options.map((opt, idx) => `
-          <button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">
-            ${saved == idx ? '✅ ' : ''}${opt}
-          </button>`).join('')}
-      </div>`;
-    }).join('');
+    const polls = data.polls || [];
+    document.getElementById('pollsList').innerHTML = polls.length
+      ? polls.map(poll => {
+          const saved = localStorage.getItem('vote_' + poll.id);
+          return `<div class="card">
+            <b>${poll.question}</b>
+            ${poll.options.map((opt, idx) => `
+              <button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">
+                ${saved == idx ? '✅ ' : ''}${opt}
+              </button>`).join('')}
+          </div>`;
+        }).join('')
+      : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
   }
 
   fetch('data.json?v=' + Date.now())
-    .then(r => r.ok ? r.json() : fallbackData)
+    .then(r => r.ok ? r.json() : {})
     .then(renderData)
-    .catch(() => renderData(fallbackData));
+    .catch(() => renderData({}));
 
   function vote(pollId, idx, btn) {
     localStorage.setItem('vote_' + pollId, idx);
@@ -472,13 +471,14 @@
     showToast("🗳️ Ваш голос учтён!");
   }
 
+  // Отправка заявки в Discord
   document.getElementById('smpForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const status = document.getElementById('statusMessage');
     const payload = {
       embeds: [{
         title: "📢 Новая заявка на MineShah!",
-        color: 1096065,
+        color: 3462041,
         fields: [
           { name: "Ник в Minecraft", value: document.getElementById('nickname').value, inline: true },
           { name: "Discord", value: document.getElementById('discordTag').value, inline: true },
@@ -489,7 +489,11 @@
       }]
     };
     try {
-      const res = await fetch(WH_BASE + WH_PATH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const res = await fetch(WH_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
       if (!res.ok) throw new Error();
       status.style.color = "#34d399";
       status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
