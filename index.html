@@ -6,41 +6,43 @@
 <title>MineShah | WIKI</title>
 <style>
   /* ========================================================================= */
-  /* 1. ОСНОВНЫЕ ПЕРЕМЕННЫЕ И СТИЛИ СТРАНИЦЫ (СТИЛЬ GITBOOK)                   */
+  /* 1. ОСНОВНЫЕ ПЕРЕМЕННЫЕ И ПЛАВНЫЙ ГЛУБОКИЙ ФОН                             */
   /* ========================================================================= */
   :root {
-    --bg: #161618;
-    --sidebar: #1e1e20;
-    --card: #222225;
-    --border: #2e2e32;
+    --bg: #111616;
+    --sidebar: rgba(22, 28, 28, 0.96);
+    --card: rgba(28, 35, 35, 0.88);
+    --border: #2c3838;
     --text: #ececed;
-    --muted: #9a9aa0;
+    --muted: #98a6a6;
     --accent: #34d399;
     --discord: #5865F2;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: radial-gradient(circle at 20% 15%, #0e3b36 0%, #111616 48%, #0a1414 100%) fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
+    overflow-x: hidden;
   }
-    .ico { width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; }
+  .ico { width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; }
+
   /* ========================================================================= */
-  /* 2. ВЕРХНЯЯ ПАНЕЛЬ И ВЫЕЗЖАЮЩИЕ МЕНЮ (ЛЕВОЕ И ПРАВОЕ)                      */
+  /* 2. ШАПКА И ВЫЕЗЖАЮЩИЕ ПАНЕЛИ (МЕНЮ И ПРОФИЛЬ)                            */
   /* ========================================================================= */
   .topbar {
     position: sticky; top: 0; z-index: 90;
-    background: rgba(22, 22, 24, 0.92);
-    backdrop-filter: blur(10px);
+    background: rgba(17, 22, 22, 0.85);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 12px 16px;
     display: flex; align-items: center; justify-content: space-between;
   }
   .topbar-left { display: flex; align-items: center; gap: 12px; }
   .menu-btn {
-    background: transparent; border: 1px solid var(--border); color: var(--text);
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text);
     padding: 6px 10px; border-radius: 8px; font-size: 18px; cursor: pointer;
   }
   .brand { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 8px; }
@@ -52,9 +54,7 @@
   }
   .auth-btn img { width: 20px; height: 20px; border-radius: 50%; }
 
-  .overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 95; display: none;
-  }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 95; display: none; }
   .overlay.open { display: block; }
   aside {
     position: fixed; top: 0; left: -290px; width: 280px; height: 100%;
@@ -76,10 +76,10 @@
     background: transparent; border: none; color: var(--text);
     padding: 9px 12px; border-radius: 8px; font-size: 14px; text-align: left; cursor: pointer;
   }
-  .nav-item:hover, .nav-item.active { background: #2a2a2e; color: var(--accent); font-weight: 600; }
+  .nav-item:hover, .nav-item.active { background: rgba(52, 211, 153, 0.14); color: var(--accent); font-weight: 600; }
 
   /* ========================================================================= */
-  /* 3. КОНТЕНТ, ПЛАШКИ-УВЕДОМЛЕНИЯ, КАРТОЧКИ, ФОРМЫ И СЕТКА ВЕРСТАКА 3Х3      */
+  /* 3. СТРАНИЦЫ, КАРТОЧКИ, СОЦСЕТИ И ВЕРСТАК С JPG-КАРТИНКАМИ                 */
   /* ========================================================================= */
   main { max-width: 740px; margin: 0 auto; padding: 24px 16px 60px; }
   .page { display: none; }
@@ -87,7 +87,7 @@
   h1 { font-size: 28px; margin: 0 0 8px; line-height: 1.25; }
   .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
 
-  .callout { padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--border); font-size: 14px; }
+  .callout { padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--border); font-size: 14px; backdrop-filter: blur(6px); }
   .callout-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
   .callout-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
   .callout-ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
@@ -98,24 +98,39 @@
     display: flex; align-items: center; justify-content: space-between;
     background: var(--card); border: 1px solid var(--border);
     padding: 14px 16px; border-radius: 10px; margin-bottom: 10px;
-    color: var(--text); text-decoration: none; cursor: pointer; font-weight: 500;
+    color: var(--text); text-decoration: none; cursor: pointer; font-weight: 500; transition: 0.2s;
   }
-  .link-card:hover { border-color: #45454b; background: #27272b; }
+  .link-card:hover { border-color: #3d5252; transform: translateY(-1px); }
+  .link-card span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+
+  .socials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+  .soc-btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 12px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; color: #fff; border: 1px solid rgba(255,255,255,0.1); transition: 0.2s;
+  }
+  .soc-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .soc-ds { background: #5865F2; }
+  .soc-tg { background: #229ED9; }
+  .soc-tt { background: #1c1c1f; border-color: #3f3f46; }
 
   .ip-box {
-    display: inline-flex; align-items: center; gap: 10px; background: var(--card);
+    display: inline-flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.35);
     border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px;
-    cursor: pointer; font-family: monospace; font-size: 15px; color: var(--accent); margin-bottom: 8px;
+    cursor: pointer; font-family: monospace; font-size: 15px; color: var(--accent);
   }
   details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
   summary { font-weight: 600; cursor: pointer; }
   details ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: #d4d4d8; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; position: relative; }
+
+  /* Фикс растягивания форм за пределы экрана */
   label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
   input, textarea, select {
-    width: 100%; background: #161618; border: 1px solid var(--border);
-    color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    width: 100%; max-width: 100%; background: rgba(15, 20, 20, 0.9); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; font-family: inherit;
   }
+  textarea { resize: vertical; min-height: 85px; }
+
   .pass-wrap { position: relative; display: flex; align-items: center; }
   .pass-wrap input { padding-right: 38px; }
   .eye-btn { position: absolute; right: 8px; background: transparent; border: none; color: var(--muted); cursor: pointer; display: flex; padding: 4px; }
@@ -129,18 +144,50 @@
   }
   .del-btn {
     position: absolute; top: 14px; right: 14px; background: #3f1d1d; color: #fca5a5;
-    border: 1px solid #7f1d1d; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+    border: 1px solid #7f1d1d; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; z-index: 5;
   }
+
+  /* Верстак 3x3 с поддержкой картинок .jpg */
   .grid-3x3 {
-    display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px);
-    gap: 4px; background: #121214; padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px);
+    gap: 4px; background: #101515; padding: 6px; border-radius: 8px; border: 1px solid var(--border);
   }
   .slot {
-    background: #26262a; border: 1px solid #38383e; border-radius: 4px;
-    display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 2px;
+    background: #232c2c; border: 1px solid #354444; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 10px; padding: 3px; overflow: hidden;
   }
+  .slot img { width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
+  .res-slot {
+    width: 60px; height: 60px; background: #1a2626; border: 2px solid var(--accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 4px;
+  }
+  .res-slot img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* ========================================================================= */
+  /* 4. ПЛАВАЮЩАЯ ГАЛЕРЕЯ СКРИНШОТОВ В РАЗНОБОЙ (КАК В ДРЕВО SAI)              */
+  /* ========================================================================= */
+  .gallery-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    height: 460px; overflow: hidden; border-radius: 14px;
+    background: rgba(12, 16, 16, 0.7); border: 1px solid var(--border); padding: 12px;
+    mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+  }
+  .gallery-col { display: flex; flex-direction: column; gap: 14px; }
+  .col-up { animation: floatUp 24s linear infinite; }
+  .col-down { animation: floatDown 26s linear infinite; }
+  .gallery-wrap:hover .gallery-col { animation-play-state: paused; }
+  .shot-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0;
+  }
+  .shot-card img { width: 100%; height: 165px; object-fit: cover; display: block; }
+  .shot-cap { padding: 8px 10px; font-size: 12px; color: var(--muted); }
+  @keyframes floatUp { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+  @keyframes floatDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
+
   .poll-opt {
-    display: block; width: 100%; text-align: left; background: #161618;
+    display: block; width: 100%; text-align: left; background: rgba(15,20,20,0.8);
     border: 1px solid var(--border); color: var(--text); padding: 10px 14px;
     border-radius: 8px; margin-top: 8px; cursor: pointer;
   }
@@ -153,10 +200,6 @@
 </style>
 </head>
 <body>
-
-<!-- ========================================================================= -->
-<!-- 4. ВЕРХНЯЯ ШАПКА И ЛЕВОЕ БОКОВОЕ МЕНЮ НАВИГАЦИИ                           -->
-<!-- ========================================================================= -->
 <div class="topbar">
   <div class="topbar-left">
     <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
@@ -186,18 +229,14 @@
   <button class="nav-item" onclick="goPage('news', this)">📰 Новости и обновления</button>
   <button class="nav-item" onclick="goPage('events', this)">🎉 Ивенты</button>
   <button class="nav-item" onclick="goPage('polls', this)">📊 Голосования</button>
+  <button class="nav-item" onclick="goPage('shots', this)">🖼️ Скриншоты</button>
 
-  <!-- Скрытый пункт меню: появляется ТОЛЬКО для sai963369skorpun@gmail.com -->
   <div id="adminNavGroup" style="display:none;">
     <div class="nav-group" style="color:#fbbf24;">Управление</div>
     <button class="nav-item" onclick="goPage('admin', this)" style="color:#fbbf24;">👑 Админ-панель</button>
   </div>
 </aside>
-<!-- ========================================================================= -->
-<!-- 5. ОСНОВНОЙ КОНТЕНТ И СТРАНИЦЫ ПОРТАЛА                                    -->
-<!-- ========================================================================= -->
 <main>
-  <!-- ГЛАВНАЯ -->
   <div id="home" class="page active">
     <div id="globalBanner"></div>
     <h1>MineShah — ванильный сервер.</h1>
@@ -228,47 +267,48 @@
     <div class="link-card" onclick="goPage('rules')"><span>📜 Правила сервера</span><span>›</span></div>
     <div class="link-card" onclick="goPage('apply')"><span>📝 Подать заявку на сервер</span><span>›</span></div>
     <div class="link-card" onclick="goPage('crafts')"><span>田 Кастомные крафты</span><span>›</span></div>
-    <a id="discordCard" href="#" target="_blank" class="link-card"><span>💬 Наш Discord-сервер</span><span>↗</span></a>
-  </div>
+    <div class="link-card" onclick="goPage('shots')"><span>🖼️ Галерея скриншотов</span><span>›</span></div>
 
-  <!-- ПРАВИЛА -->
+    <div class="socials-grid">
+      <a id="discordCard" href="#" target="_blank" class="soc-btn soc-ds">💬 Discord-сервер</a>
+      <a id="https://t.me/servermainshah" href="#" target="_blank" class="soc-btn soc-tg">✈️ Telegram-канал</a>
+      <a id="https://www.tiktok.com/@mineshah.official?_r=1&_t=ZS-9Cgpv6cUm7b" href="#" target="_blank" class="soc-btn soc-tt">🎵 TikTok проекта</a>
+    </div>
+  </div>
   <div id="rules" class="page">
     <h1>Правила сервера</h1>
-    <p class="subtitle">Играя на проекте, вы соглашаетесь со всеми пунктами ниже.</p>
+    <p class="subtitle">Играя на проекте, вы соглашаетесь со всеми пунктами.</p>
     <div id="rulesContainer"></div>
   </div>
 
-  <!-- ЗАЯВКА -->
   <div id="apply" class="page">
     <h1>Подать заявку на сервер</h1>
     <p class="subtitle">Почта поддержки: <b>help.mineshah@gmail.com</b></p>
     <div class="card">
       <form id="smpForm">
-        <label>Ваш ник в Minecraft:</label>
-        <input type="text" id="nickname" required placeholder="Например: Steve">
-        <label>Ваш Discord (заполнится при входе):</label>
-        <input type="text" id="discordTag" required placeholder="Например: username">
-        <label>Ваш возраст:</label>
+        <label>Ник в Minecraft:</label>
+        <input type="text" id="nickname" required placeholder="Steve">
+        <label>Ваш Discord:</label>
+        <input type="text" id="discordTag" required placeholder="username">
+        <label>Возраст:</label>
         <input type="number" id="age" required min="10" max="99" placeholder="16">
-        <label>Расскажите о себе (планы на игру):</label>
-        <textarea id="about" rows="3" required placeholder="Люблю строить фермы и города..."></textarea>
-        <button type="submit" class="btn-primary">Отправить заявку</button>
+        <label>О себе и планах:</label>
+        <textarea id="about" rows="3" required placeholder="Планы на игру..."></textarea>
+        <button type="submit" class="btn-primary">Отправить</button>
         <p id="statusMessage" style="font-weight:bold; margin-top:12px;"></p>
       </form>
     </div>
   </div>
 
-  <!-- РАЗДЕЛЫ ИЗ FIREBASE -->
   <div id="crafts" class="page"><h1>Кастомные крафты</h1><div id="craftsList"></div></div>
   <div id="mechanics" class="page"><h1>Уникальные механики</h1><div id="mechanicsList"></div></div>
   <div id="news" class="page"><h1>Новости и обновления</h1><div id="postsList"></div></div>
   <div id="events" class="page"><h1>Ивенты</h1><div id="eventsList"></div></div>
   <div id="polls" class="page"><h1>Голосования</h1><div id="pollsList"></div></div>
+  <div id="shots" class="page"><h1>Галерея скриншотов</h1><p class="subtitle">Наведите или зажмите, чтобы остановить.</p><div id="shotsList"></div></div>
 
-  <!-- АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ) -->
   <div id="admin" class="page">
-    <h1>👑 Админ-панель MineShah</h1>
-    <p class="subtitle">Центр управления (доступно только Создателю).</p>
+    <h1>👑 Админ-панель</h1>
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
       <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px;" onclick="switchAdminTab('pub', this)">➕ Публикация</button>
       <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px; background:#27272a; color:#fff;" onclick="switchAdminTab('cmd', this)">💻 Консоль</button>
@@ -276,7 +316,6 @@
     </div>
 
     <div id="adm-pub" class="card">
-      <h3 style="margin-top:0;">📦 Опубликовать контент на сайт</h3>
       <label>Раздел:</label>
       <select id="genType" onchange="renderGenFields()">
         <option value="posts">📰 Новости и обновления</option>
@@ -284,13 +323,13 @@
         <option value="mechanics">⚙️ Уникальные механики</option>
         <option value="events">🎉 Ивенты</option>
         <option value="polls">📊 Голосования</option>
+        <option value="shots">🖼️ Скриншоты (.jpg)</option>
       </select>
       <div id="genFields"></div>
       <button class="btn-primary" onclick="publishToFirebase()">🚀 Опубликовать</button>
     </div>
 
     <div id="adm-cmd" class="card" style="display:none; background:#0f1113;">
-      <h3 style="margin-top:0;">💻 Командная строка</h3>
       <div id="termLog" style="font-family:monospace; font-size:13px; background:#090a0b; padding:12px; border-radius:8px; max-height:180px; overflow-y:auto; margin-bottom:10px;">
         <div>[SYSTEM] Терминал готов. Введите /help</div>
       </div>
@@ -304,9 +343,6 @@
   </div>
 </main>
 
-<!-- ========================================================================= -->
-<!-- 6. ПРАВОЕ ВЫЕЗЖАЮЩЕЕ МЕНЮ АККАУНТА И УВЕДОМЛЕНИЯ                          -->
-<!-- ========================================================================= -->
 <div id="ms-drawer" class="ms-drawer">
   <div class="drawer-head">
     <strong id="ms-drawer-title" style="font-size:16px;">🔐 Аккаунт</strong>
@@ -314,11 +350,10 @@
   </div>
   <div id="ms-drawer-body"></div>
 </div>
-
 <div id="toast"></div>
 <script>
   // =========================================================================
-  // 7. КОНФИГУРАЦИЯ, ПОДКЛЮЧЕНИЕ FIREBASE И БАЗОВЫЕ УТИЛИТЫ
+  // 7. КОНФИГУРАЦИЯ, FIREBASE И ПУЛЬС ОНЛАЙНА НА САЙТЕ
   // =========================================================================
   const CLIENT_ID = "1588177369708109958";
   const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
@@ -326,12 +361,14 @@
   const FB_URL = "https://mineshah-ba0a6-default-rtdb.europe-west1." + "firebasedatabase.app";
   const DEFAULT_AVA = "https://" + "discordapp.com" + "/embed/avatars/0.png";
   const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
-  const INVITE_URL = "https://discord.gg" + "xcbxRdppr";
+
+  // Ссылки на соцсети (замени Telegram и TikTok на свои)
+  document.getElementById('discordCard').href = "https://discord.gg" + "xcbxRdppr";
+  document.getElementById('tgCard').href = "https://" + "t.me/mineshah";
+  document.getElementById('ttCard').href = "https://" + "tiktok.com";
 
   const EYE_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_SHUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-
-  document.getElementById('discordCard').href = INVITE_URL;
 
   const getJ = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
   const setJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -342,19 +379,20 @@
   async function fbPost(p, d) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch {} }
   async function fbDel(p) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'DELETE' }); } catch {} }
 
+  // Счётчик визитов + пульс активных пользователей онлайн (обновляется каждые 25 сек)
+  const SESSION_ID = sessionStorage.getItem('ms_sid') || (() => { const s = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); sessionStorage.setItem('ms_sid', s); return s; })();
   (async () => { const v = await fbGet('stats/visits'); await fbPut('stats/visits', (typeof v === 'number' ? v : 0) + 1); })();
+  function sendHeartbeat() { const u = getUser(); fbPut('presence/' + SESSION_ID, { ts: Date.now(), name: u ? u.username : 'Гость' }); }
+  sendHeartbeat();
+  setInterval(sendHeartbeat, 25000);
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.innerText = msg; t.style.display = 'block';
     clearTimeout(window._msT); window._msT = setTimeout(() => t.style.display = 'none', 3000);
   }
-
   function copyIP() { navigator.clipboard.writeText("5.231.254.202:25753"); showToast("✅ IP скопирован!"); }
 
-  // =========================================================================
-  // 8. НАВИГАЦИЯ, ПРАВИЛА И ОНЛАЙН СЕРВЕРА
-  // =========================================================================
   function toggleMenu(o) { document.getElementById('drawer').classList.toggle('open', o); document.getElementById('overlay').classList.toggle('open', o); }
   function closeAuthDrawer() { document.getElementById('ms-drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
   document.getElementById('overlay').onclick = () => { toggleMenu(false); closeAuthDrawer(); };
@@ -370,7 +408,12 @@
     toggleMenu(false); window.scrollTo(0, 0);
   }
 
-  // Отрисовка сворачиваемых правил
+  fetch("https://mcsrvstat.us").then(r => r.json()).then(d => {
+    document.getElementById('onlineStatus').innerText = d.online ? `🟢 Онлайн: ${d.players.online} / ${d.players.max} игроков` : "🔴 Сервер сейчас оффлайн";
+  }).catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
+  // =========================================================================
+  // 8. ПРАВИЛА СЕРВЕРА И СИСТЕМА АККАУНТОВ (DISCORD OAUTH2 + ПАРОЛЬ)
+  // =========================================================================
   const RULES_DATA = [
     { title: "1. Общие положения", open: true, items: ["1.1 Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.", "1.2 Администрация вправе изменять правила с уведомлением игроков.", "1.3 Управление игровыми процессами ведётся администрацией по своему усмотрению.", "1.4 Запрещено распространять информацию, нарушающую законодательство РФ.", "1.5 Администрация сама выбирает вид и длительность наказания."] },
     { title: "2. Игровой процесс и экономика", open: false, items: ["2.1 Запрещены оскорбительные постройки, застройка чужих регионов и лаг-машины.", "2.2 Запрещено намеренно мешать нормальной игре других участников.", "2.3 Запрещена реклама сторонних проектов в любом виде.", "2.4 Запрещены читы и моды, дающие преимущество (мини-карта, Freecam, авто-кликеры).", "2.5 Недопустимо разглашение личных данных игроков (адреса, фото, телефоны, IP).", "2.6 Запрещены ловушки и трапки против других игроков.", "2.7 Запрещено использование багов и дюпов.", "2.8 Запрещена продажа игровых ресурсов за реальные деньги.", "2.9 Запрещено убийство игроков без их согласия.", "2.10 Запрещены кража, гриферство и порча чужих построек.", "2.11 Запрещён вход или просмотр закрытых админом территорий.", "2.12 Единая валютная единица сервера — «ар» (алмазная руда). Другие валюты запрещены.", "2.13 Разногласия между игроками решаются судом; невыполнение решения наказывается."] },
@@ -378,21 +421,12 @@
   ];
   document.getElementById('rulesContainer').innerHTML = RULES_DATA.map(g => `<details ${g.open ? 'open' : ''}><summary>${g.title}</summary><ul>${g.items.map(i => `<li><b>${i.split(' ')[0]}</b> ${i.slice(i.indexOf(' ') + 1)}</li>`).join('')}</ul></details>`).join('');
 
-  fetch("https://mcsrvstat.us").then(r => r.json()).then(d => {
-    document.getElementById('onlineStatus').innerText = d.online ? `🟢 Онлайн: ${d.players.online} / ${d.players.max} игроков` : "🔴 Сервер сейчас оффлайн";
-  }).catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
-
-  // =========================================================================
-  // 9. СИСТЕМА АККАУНТОВ И ПРОВЕРКА ПРАВ СОЗДАТЕЛЯ
-  // =========================================================================
   function getUser() { const id = localStorage.getItem('ms_active_uid'); return id ? (getJ('ms_accounts', {})[id] || null) : null; }
   function isCreator() { const u = getUser(); return !!(u && (u.discordVerifiedEmail || u.email || '').toLowerCase().trim() === CREATOR_EMAIL.toLowerCase()); }
   function getRank(u) { return !u ? 'Гость' : (isCreator() ? '👑 Создатель MineShah' : 'Игрок'); }
 
   function renderNavbar() {
-    const u = getUser();
-    const btn = document.getElementById('authBtn');
-    const dsInput = document.getElementById('discordTag');
+    const u = getUser(), btn = document.getElementById('authBtn'), dsInput = document.getElementById('discordTag');
     document.getElementById('adminNavGroup').style.display = isCreator() ? 'block' : 'none';
     if (u) {
       btn.innerHTML = `<img src="${u.avatar || DEFAULT_AVA}"> <span>${u.username}</span>`;
@@ -416,15 +450,13 @@
       if (!du.id) return;
       const ava = du.avatar ? ("https://" + "discordapp.com" + "/avatars/" + du.id + "/" + du.avatar + ".png") : DEFAULT_AVA;
       const pending = { id: du.id, username: du.global_name || du.username, tag: du.username, email: du.email || '', verified: !!du.verified, avatar: ava };
-      const localAccs = getJ('ms_accounts', {});
-      const existing = (await fbGet('users/' + du.id)) || localAccs[du.id];
+      const localAccs = getJ('ms_accounts', {}), existing = (await fbGet('users/' + du.id)) || localAccs[du.id];
       if (existing) {
         existing.avatar = ava; existing.username = pending.username;
         if (pending.verified && pending.email) existing.discordVerifiedEmail = pending.email;
         localAccs[du.id] = existing; setJ('ms_accounts', localAccs);
-        await fbPut('users/' + du.id, existing);
-        localStorage.setItem('ms_active_uid', du.id);
-        renderNavbar(); loadAllContent(); showToast("✅ Вход выполнен: " + pending.username);
+        await fbPut('users/' + du.id, existing); localStorage.setItem('ms_active_uid', du.id);
+        renderNavbar(); sendHeartbeat(); loadAllContent(); showToast("✅ Вход выполнен: " + pending.username);
       } else {
         sessionStorage.setItem('ms_pending_dc', JSON.stringify(pending));
         openAuthDrawer('register');
@@ -434,8 +466,8 @@
 
   function bindEyes(root) {
     root.querySelectorAll('.eye-btn').forEach(b => b.onclick = () => {
-      const i = b.parentElement.querySelector('input');
-      const s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.innerHTML = s ? EYE_SHUT : EYE_OPEN;
+      const i = b.parentElement.querySelector('input'), s = i.type === 'password';
+      i.type = s ? 'text' : 'password'; b.innerHTML = s ? EYE_SHUT : EYE_OPEN;
     });
   }
   const passField = (id, ph) => `<div class="pass-wrap" style="margin-top:8px;"><input id="${id}" type="password" placeholder="${ph}"><button type="button" class="eye-btn">${EYE_OPEN}</button></div>`;
@@ -448,7 +480,7 @@
 
     if (mode === 'auth') {
       title.textContent = '🔐 Вход и регистрация';
-      body.innerHTML = `<div class="card"><strong style="display:block;margin-bottom:8px;">Войти в аккаунт:</strong><input id="lg-login" placeholder="Ник, тег или почта...">${passField('lg-pass', 'Пароль...')}<button type="button" id="lg-submit" class="btn-primary">Войти</button></div><div class="card"><strong style="display:block;margin-bottom:6px;">Новый аккаунт (через Discord):</strong><p style="color:var(--muted);font-size:12px;margin:0 0 8px;">Подтянем ник, аватарку и почту, затем вы зададите пароль.</p><button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button></div>`;
+      body.innerHTML = `<div class="card"><strong style="display:block;margin-bottom:8px;">Войти в аккаунт:</strong><input id="lg-login" placeholder="Ник, тег или почта...">${passField('lg-pass', 'Пароль...')}<button type="button" id="lg-submit" class="btn-primary">Войти</button></div><div class="card"><strong style="display:block;margin-bottom:6px;">Новый аккаунт (через Discord):</strong><p style="color:var(--muted);font-size:12px;margin:0 0 8px;">Подтянем ник, аватарку и почту из Discord, затем вы зададите пароль.</p><button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button></div>`;
       bindEyes(body);
       document.getElementById('dc-reg-btn').onclick = startDiscordOAuth;
       document.getElementById('lg-submit').onclick = async () => {
@@ -458,7 +490,7 @@
         if (!found || found.passwordHash !== hashP(p)) return showToast('❌ Неверный логин или пароль');
         const loc = getJ('ms_accounts', {}); loc[found.id] = found; setJ('ms_accounts', loc);
         localStorage.setItem('ms_active_uid', found.id);
-        renderNavbar(); loadAllContent(); closeAuthDrawer(); showToast('✅ Добро пожаловать, ' + found.username + '!');
+        renderNavbar(); sendHeartbeat(); loadAllContent(); closeAuthDrawer(); showToast('✅ Добро пожаловать, ' + found.username + '!');
       };
     }
 
@@ -478,7 +510,7 @@
         const accs = getJ('ms_accounts', {}); accs[pd.id] = nu; setJ('ms_accounts', accs);
         await fbPut('users/' + pd.id, nu);
         sessionStorage.removeItem('ms_pending_dc'); localStorage.setItem('ms_active_uid', pd.id);
-        renderNavbar(); loadAllContent(); closeAuthDrawer(); showToast('🎉 Аккаунт зарегистрирован!');
+        renderNavbar(); sendHeartbeat(); loadAllContent(); closeAuthDrawer(); showToast('🎉 Аккаунт зарегистрирован!');
       };
     }
 
@@ -489,8 +521,23 @@
       document.getElementById('logout-btn').onclick = () => { localStorage.removeItem('ms_active_uid'); renderNavbar(); loadAllContent(); closeAuthDrawer(); goPage('home'); showToast('👋 Вы вышли'); };
     }
   }
+
+  document.getElementById('smpForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const status = document.getElementById('statusMessage');
+    const nick = document.getElementById('nickname').value, ds = document.getElementById('discordTag').value, age = document.getElementById('age').value, about = document.getElementById('about').value;
+    const payload = { embeds: [{ title: "📢 Новая заявка на MineShah!", color: 3462041, fields: [{ name: "Ник в Minecraft", value: nick, inline: true }, { name: "Discord", value: ds, inline: true }, { name: "Возраст", value: age, inline: true }, { name: "О себе и планах", value: about }], timestamp: new Date() }] };
+    try {
+      const res = await fetch(WH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error();
+      await fbPost('applications', { nick, ds, age, date: new Date().toLocaleString('ru-RU') });
+      status.style.color = "#34d399"; status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
+      this.reset();
+      setTimeout(() => window.location.href = document.getElementById('discordCard').href, 2000);
+    } catch { status.style.color = "#f87171"; status.innerText = "❌ Ошибка отправки."; }
+  });
   // =========================================================================
-  // 10. АДМИН-ПАНЕЛЬ: ВКЛАДКИ, КОНСОЛЬ И ПУБЛИКАЦИЯ В FIREBASE В 1 КЛИК
+  // 9. АДМИН-ПАНЕЛЬ: КОНСОЛЬ, ПУБЛИКАЦИЯ В 1 КЛИК И РАСШИРЕННАЯ СТАТИСТИКА
   // =========================================================================
   function switchAdminTab(tab, btn) {
     ['pub', 'cmd', 'stat'].forEach(t => document.getElementById('adm-' + t).style.display = (t === tab ? 'block' : 'none'));
@@ -505,9 +552,7 @@
     const box = document.getElementById('globalBanner');
     if (!box) return;
     const msg = await fbGet('announce');
-    box.innerHTML = msg
-      ? `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div>${msg}</div>`
-      : '';
+    box.innerHTML = msg ? `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div>${msg}</div>` : '';
   }
 
   function logTerm(text, color = '#d4d4d8') {
@@ -519,221 +564,156 @@
 
   async function runCmd() {
     if (!isCreator()) return;
-    const inp = document.getElementById('termInput');
-    const raw = inp.value.trim();
+    const inp = document.getElementById('termInput'), raw = inp.value.trim();
     if (!raw) return;
-    inp.value = '';
-    logTerm(`> ${raw}`, '#34d399');
-
-    const [cmd, ...args] = raw.split(' ');
-    const argStr = args.join(' ');
-
-    if (cmd === '/help') {
-      logTerm('Команды: /announce [текст] — закрепить объявление для всех | /clear — убрать объявление | /cls — очистить экран', '#93c5fd');
-    } else if (cmd === '/announce') {
-      if (!argStr) return logTerm('Ошибка: укажите текст после /announce', '#fca5a5');
-      await fbPut('announce', argStr);
-      await loadBanner();
-      logTerm('✅ Объявление опубликовано для всех игроков!', '#6ee7b7');
+    inp.value = ''; logTerm(`> ${raw}`, '#34d399');
+    const [cmd, ...args] = raw.split(' '), argStr = args.join(' ');
+    if (cmd === '/help') logTerm('Команды: /announce [текст] | /clear | /cls', '#93c5fd');
+    else if (cmd === '/announce') {
+      if (!argStr) return logTerm('Укажите текст после /announce', '#fca5a5');
+      await fbPut('announce', argStr); await loadBanner(); logTerm('✅ Опубликовано!', '#6ee7b7');
     } else if (cmd === '/clear') {
-      await fbPut('announce', null);
-      await loadBanner();
-      logTerm('🗑️ Объявление удалено.', '#fcd34d');
-    } else if (cmd === '/cls') {
-      document.getElementById('termLog').innerHTML = '';
-    } else {
-      logTerm(`Неизвестная команда: ${cmd}. Введите /help`, '#fca5a5');
-    }
+      await fbPut('announce', null); await loadBanner(); logTerm('🗑️ Удалено.', '#fcd34d');
+    } else if (cmd === '/cls') document.getElementById('termLog').innerHTML = '';
+    else logTerm(`Неизвестная команда: ${cmd}`, '#fca5a5');
   }
 
   function renderGenFields() {
-    const type = document.getElementById('genType').value;
-    const box = document.getElementById('genFields');
-    if (type === 'posts') {
-      box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
-    } else if (type === 'crafts') {
-      box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов верстака через запятую (пустые оставь пустыми, напр: ,Стекло,,Стекло,Рамка,Стекло,,Стекло,):</label><input id="g_grid"><label>Результат:</label><input id="g_res">`;
-    } else if (type === 'mechanics') {
-      box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
-    } else if (type === 'events') {
-      box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">`;
-    } else if (type === 'polls') {
-      box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты ответа через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">`;
-    }
+    const type = document.getElementById('genType').value, box = document.getElementById('genFields');
+    if (type === 'posts') box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
+    else if (type === 'crafts') box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов через запятую (можно писать текст или путь к картинке, напр. img/diamond.jpg):</label><input id="g_grid" placeholder=",img/glass.jpg,,img/glass.jpg,Рамка,img/glass.jpg,,img/glass.jpg,"><label>Результат (текст или путь к .jpg):</label><input id="g_res" placeholder="img/frame.jpg">`;
+    else if (type === 'mechanics') box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
+    else if (type === 'events') box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">`;
+    else if (type === 'polls') box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">`;
+    else if (type === 'shots') box.innerHTML = `<label>Путь или ссылка на картинку (.jpg / .png):</label><input id="g_url" placeholder="img/spawn.jpg"><label>Подпись к скриншоту:</label><input id="g_cap" placeholder="Спавн сервера">`;
   }
 
   async function publishToFirebase() {
     if (!isCreator()) return;
-    const type = document.getElementById('genType').value;
-    const id = 'item_' + Date.now();
+    const type = document.getElementById('genType').value, id = 'item_' + Date.now();
     let obj = { id };
-
-    if (type === 'posts') {
-      obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value };
-      if (!obj.title) return showToast("⚠️ Введите заголовок!");
-    } else if (type === 'crafts') {
+    if (type === 'posts') { obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value }; if (!obj.title) return showToast("⚠️ Введите заголовок!"); }
+    else if (type === 'crafts') {
       const arr = (document.getElementById('g_grid').value + ',,,,,,,,').split(',').slice(0, 9).map(s => s.trim());
-      obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid: arr, result: document.getElementById('g_res').value };
-      if (!obj.name) return showToast("⚠️ Введите название крафта!");
-    } else if (type === 'mechanics') {
-      obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value };
-      if (!obj.title) return showToast("⚠️ Введите название механики!");
-    } else if (type === 'events') {
-      obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value };
-      if (!obj.title) return showToast("⚠️ Введите название ивента!");
-    } else if (type === 'polls') {
-      obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean) };
-      if (!obj.question || obj.options.length < 2) return showToast("⚠️ Укажите вопрос и минимум 2 варианта!");
-    }
+      obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid: arr, result: document.getElementById('g_res').value.trim() };
+      if (!obj.name) return showToast("⚠️ Введите название!");
+    } else if (type === 'mechanics') { obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value }; if (!obj.title) return showToast("⚠️ Введите название!"); }
+    else if (type === 'events') { obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value }; if (!obj.title) return showToast("⚠️ Введите название!"); }
+    else if (type === 'polls') { obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean) }; if (!obj.question || obj.options.length < 2) return showToast("⚠️ Минимум 2 варианта!"); }
+    else if (type === 'shots') { obj = { id, url: document.getElementById('g_url').value.trim(), cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Укажите путь к картинке!"); }
 
     await fbPut(`content/${type}/${obj.id}`, obj);
-    renderGenFields();
-    await loadAllContent();
-    showToast("✅ Опубликовано на сайте в реальном времени!");
+    renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано на сайте!");
   }
 
   async function deleteContentItem(type, id) {
-    if (!isCreator() || !confirm("Удалить эту запись с сайта?")) return;
-    await fbDel(`content/${type}/${id}`);
-    await loadAllContent();
-    showToast("🗑️ Запись удалена");
+    if (!isCreator() || !confirm("Удалить эту запись?")) return;
+    await fbDel(`content/${type}/${id}`); await loadAllContent(); showToast("🗑️ Удалено");
   }
 
-  // =========================================================================
-  // 11. СТАТИСТИКА ПОРТАЛА И СКАЧИВАНИЕ ОТЧЁТА (.JSON)
-  // =========================================================================
   async function renderStats() {
     const box = document.getElementById('statsContent');
     if (!box) return;
-    box.innerHTML = '<div class="empty-state">Загрузка статистики из Firebase...</div>';
-    const cloudUsers = await fbGet('users') || {};
-    const cloudApps = await fbGet('applications') || {};
-    const visits = await fbGet('stats/visits') || 1;
-    const accs = Object.values(cloudUsers);
-    const apps = Object.values(cloudApps);
+    box.innerHTML = '<div class="empty-state">Загрузка аналитики...</div>';
+    const [users, apps, visits, pres, content, votes] = await Promise.all([
+      fbGet('users'), fbGet('applications'), fbGet('stats/visits'), fbGet('presence'), fbGet('content'), fbGet('votes')
+    ]);
+    const accs = Object.values(users || {}), appList = Object.values(apps || {});
+    const now = Date.now(), activeNow = Object.values(pres || {}).filter(p => now - p.ts < 65000);
+    const pollsList = Object.values((content && content.polls) || {});
 
     box.innerHTML = `
-      <div class="card" style="display:flex; gap:16px; flex-wrap:wrap; justify-content:space-around; text-align:center;">
-        <div><div style="font-size:24px; font-weight:700; color:var(--accent);">${accs.length}</div><small style="color:var(--muted);">Аккаунтов</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${apps.length}</div><small style="color:var(--muted);">Заявок</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#93c5fd;">${visits}</div><small style="color:var(--muted);">Визитов</small></div>
+      <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:12px; text-align:center;">
+        <div><div style="font-size:24px; font-weight:700; color:#34d399;">${activeNow.length}</div><small style="color:var(--muted);">🟢 Онлайн на сайте</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#60a5fa;">${accs.length}</div><small style="color:var(--muted);">👥 Аккаунтов</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${appList.length}</div><small style="color:var(--muted);">📝 Заявок</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#c084fc;">${visits || 1}</div><small style="color:var(--muted);">👁️ Всего визитов</small></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">🟢 Кто сейчас на сайте (${activeNow.length})</h3>
+        <div style="font-size:13px; color:var(--muted);">${activeNow.length ? activeNow.map(p => `<span style="display:inline-block; background:#161618; border:1px solid var(--border); padding:4px 10px; border-radius:20px; margin:3px; color:var(--text);">● ${p.name}</span>`).join('') : 'Никого'}</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📊 Итоги последних опросов</h3>
+        ${pollsList.length ? pollsList.map(pl => {
+          const pv = (votes && votes[pl.id]) || {}, total = Object.keys(pv).length;
+          return `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);"><b>${pl.question}</b> <small style="color:var(--muted);">(Всего голосов: ${total})</small>${pl.options.map((o, i) => {
+            const c = Object.values(pv).filter(v => v === i).length, pct = total ? Math.round((c / total) * 100) : 0;
+            return `<div style="font-size:13px; margin-top:4px;">${o}: <b>${c}</b> (${pct}%)</div>`;
+          }).join('')}</div>`;
+        }).join('') : '<div class="empty-state">Опросов пока нет.</div>'}
       </div>
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h3 style="margin:0;">👥 Зарегистрированные игроки</h3>
-          <button onclick="downloadBackup()" style="background:#27272a; color:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">💾 Скачать отчёт (.json)</button>
+          <button onclick="downloadBackup()" style="background:#27272a; color:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">💾 Скачать .json</button>
         </div>
         ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;">📝 История заявок на сервер</h3>
-        ${apps.length ? apps.reverse().map(ap => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${ap.nick}</b> (DS: ${ap.ds}, ${ap.age} лет) — <small style="color:var(--muted);">${ap.date}</small></div>`).join('') : '<div class="empty-state">Пока нет заявок.</div>'}
       </div>`;
   }
 
   async function downloadBackup() {
-    const fullDb = await fbGet('') || {};
-    const blob = new Blob([JSON.stringify(fullDb, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `mineshah_backup_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    showToast("💾 Отчёт скачан!");
+    const blob = new Blob([JSON.stringify(await fbGet('') || {}, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mineshah_${new Date().toISOString().slice(0, 10)}.json`; a.click();
   }
 
   // =========================================================================
-  // 12. ОТРИСОВКА КОНТЕНТА ИЗ FIREBASE И ОТПРАВКА ЗАЯВОК В DISCORD
+  // 10. ОТРИСОВКА КОНТЕНТА (КРАФТЫ С JPG, ПЛАВАЮЩИЕ СКРИНШОТЫ И SVG-ИКОНКИ)
   // =========================================================================
+  const isImg = s => /\.(jpg|jpeg|png|webp|gif)$/i.test(s) || s.startsWith('http') || s.startsWith('img/');
+  const renderSlot = s => !s ? '' : (isImg(s) ? `<img src="${s}" alt="">` : s);
+
   async function loadAllContent() {
-    const content = await fbGet('content') || {};
-    const admin = isCreator();
+    const content = await fbGet('content') || {}, admin = isCreator();
     const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="deleteContentItem('${type}', '${id}')">🗑</button>` : '';
 
     const crafts = Object.values(content.crafts || {});
-    document.getElementById('craftsList').innerHTML = crafts.length
-      ? crafts.map(c => `<div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p><div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;"><div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div><div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div></div></div>`).join('')
-      : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
+    document.getElementById('craftsList').innerHTML = crafts.length ? crafts.map(c => `
+      <div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+          <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${renderSlot(s)}</div>`).join('')}</div>
+          <div style="font-size:20px; color:var(--accent);">➔</div>
+          <div class="res-slot">${renderSlot(c.result)}</div>
+        </div>
+      </div>`).join('') : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
 
     const mechanics = Object.values(content.mechanics || {});
-    document.getElementById('mechanicsList').innerHTML = mechanics.length
-      ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent); font-size:16px;">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p></div>`).join('')
-      : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
+    document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent);">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p></div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
 
     const posts = Object.values(content.posts || {}).reverse();
-    document.getElementById('postsList').innerHTML = posts.length
-      ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p></div>`).join('')
-      : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
+    document.getElementById('postsList').innerHTML = posts.length ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p></div>`).join('') : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
 
     const events = Object.values(content.events || {});
-    document.getElementById('eventsList').innerHTML = events.length
-      ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d; font-size:16px;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p></div>`).join('')
-      : `<div class="empty-state">Сейчас ивентов нет.</div>`;
+    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p></div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
-    const polls = Object.values(content.polls || {});
-    const cloudVotes = await fbGet('votes') || {};
-    document.getElementById('pollsList').innerHTML = polls.length
-      ? polls.map(poll => {
-          const saved = localStorage.getItem('vote_' + poll.id);
-          const pVotes = cloudVotes[poll.id] || {};
-          return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${poll.options.map((opt, idx) => {
-            const cnt = Object.values(pVotes).filter(v => v === idx).length;
-            return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
-          }).join('')}</div>`;
-        }).join('')
-      : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
+    const polls = Object.values(content.polls || {}), cloudVotes = await fbGet('votes') || {};
+    document.getElementById('pollsList').innerHTML = polls.length ? polls.map(poll => {
+      const saved = localStorage.getItem('vote_' + poll.id), pVotes = cloudVotes[poll.id] || {};
+      return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${poll.options.map((opt, idx) => {
+        const cnt = Object.values(pVotes).filter(v => v === idx).length;
+        return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
+      }).join('')}</div>`;
+    }).join('') : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
+
+    // Плавающая галерея скриншотов в 2 колонки в разнобой
+    const shots = Object.values(content.shots || {});
+    if (!shots.length) {
+      document.getElementById('shotsList').innerHTML = `<div class="empty-state">Сейчас скриншотов нет.</div>`;
+    } else {
+      const c1 = shots.filter((_, i) => i % 2 === 0), c2 = shots.filter((_, i) => i % 2 === 1);
+      const col2 = c2.length ? c2 : c1;
+      const makeCol = arr => [...arr, ...arr].map(s => `<div class="shot-card" style="position:relative;">${delBtn('shots', s.id)}<img src="${s.url}" alt=""><div class="shot-cap">${s.cap || 'MineShah'}</div></div>`).join('');
+      document.getElementById('shotsList').innerHTML = `<div class="gallery-wrap"><div class="gallery-col col-up">${makeCol(c1)}</div><div class="gallery-col col-down">${makeCol(col2)}</div></div>`;
+    }
   }
 
   async function vote(pollId, idx) {
-    const u = getUser();
-    const voterId = u ? u.id : ('guest_' + (localStorage.getItem('ms_guest_id') || (() => { const g = Date.now(); localStorage.setItem('ms_guest_id', g); return g; })()));
+    const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
     localStorage.setItem('vote_' + pollId, idx);
-    await fbPut(`votes/${pollId}/${voterId}`, idx);
-    showToast("🗳️ Ваш голос учтён!");
-    await loadAllContent();
+    await fbPut(`votes/${pollId}/${vid}`, idx);
+    showToast("🗳️ Ваш голос учтён!"); await loadAllContent();
   }
 
-  document.getElementById('smpForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const status = document.getElementById('statusMessage');
-    const nick = document.getElementById('nickname').value;
-    const ds = document.getElementById('discordTag').value;
-    const age = document.getElementById('age').value;
-    const about = document.getElementById('about').value;
-    const payload = {
-      embeds: [{
-        title: "📢 Новая заявка на MineShah!",
-        color: 3462041,
-        fields: [
-          { name: "Ник в Minecraft", value: nick, inline: true },
-          { name: "Discord", value: ds, inline: true },
-          { name: "Возраст", value: age, inline: true },
-          { name: "О себе и планах", value: about }
-        ],
-        timestamp: new Date()
-      }]
-    };
-    try {
-      const res = await fetch(WH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error();
-      await fbPost('applications', { nick, ds, age, date: new Date().toLocaleString('ru-RU') });
-      status.style.color = "#34d399";
-      status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
-      this.reset();
-      setTimeout(() => window.location.href = INVITE_URL, 2000);
-    } catch {
-      status.style.color = "#f87171";
-      status.innerText = "❌ Ошибка отправки. Попробуйте позже.";
-    }
-  });
-
-  // Запуск инициализации при загрузке страницы
-  renderNavbar();
-  loadBanner();
-  loadAllContent();
-  checkOAuth();
-  // =========================================================================
-  // 13. СГЛАЖЕННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ ВМЕСТО СТАНДАРТНЫХ ЭМОДЗИ
-  // =========================================================================
   const SVG_ICONS = {
     'ℹ️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
     '📜': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
@@ -743,21 +723,22 @@
     '📰': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
     '🎉': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     '📊': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/></svg>',
+    '🖼️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
     '👑': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
     '💬': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    '✈️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    '🎵': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     '⚔️': '<svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>'
   };
 
-  function applySmoothIcons() {
-    document.querySelectorAll('.nav-item, .link-card span:first-child, .brand').forEach(el => {
-      let html = el.innerHTML;
-      for (const [emo, svg] of Object.entries(SVG_ICONS)) {
-        if (html.includes(emo)) html = html.replace(emo, svg);
-      }
-      el.innerHTML = html;
-    });
-  }
-  applySmoothIcons();
+  document.querySelectorAll('.nav-item, .link-card span:first-child, .brand, .soc-btn').forEach(el => {
+    let h = el.innerHTML;
+    for (const [emo, svg] of Object.entries(SVG_ICONS)) if (h.includes(emo)) h = h.replace(emo, svg);
+    el.innerHTML = h;
+  });
+
+  renderNavbar(); loadBanner(); loadAllContent(); checkOAuth();
 </script>
 </body>
 </html>
+
