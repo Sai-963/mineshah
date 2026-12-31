@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MineShah | WIKI</title>
 <style>
+  /* ========================================================================= */
+  /* 1. ОСНОВНЫЕ ПЕРЕМЕННЫЕ И СТИЛИ СТРАНИЦЫ (СТИЛЬ GITBOOK)                   */
+  /* ========================================================================= */
   :root {
     --bg: #161618;
     --sidebar: #1e1e20;
@@ -23,7 +26,10 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
   }
-  /* Верхняя панель */
+
+  /* ========================================================================= */
+  /* 2. ВЕРХНЯЯ ПАНЕЛЬ И ВЫЕЗЖАЮЩИЕ МЕНЮ (ЛЕВОЕ И ПРАВОЕ)                      */
+  /* ========================================================================= */
   .topbar {
     position: sticky; top: 0; z-index: 90;
     background: rgba(22, 22, 24, 0.92);
@@ -46,7 +52,6 @@
   }
   .auth-btn img { width: 20px; height: 20px; border-radius: 50%; }
 
-  /* Боковое меню (Drawer) */
   .overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 95; display: none;
   }
@@ -57,6 +62,12 @@
     z-index: 100; transition: 0.25s ease; padding: 16px; overflow-y: auto;
   }
   aside.open { left: 0; }
+  .ms-drawer {
+    position: fixed; top: 0; right: -340px; width: 320px; max-width: 90vw; height: 100%;
+    background: var(--sidebar); border-left: 1px solid var(--border);
+    z-index: 110; transition: 0.25s ease; padding: 18px; overflow-y: auto;
+  }
+  .ms-drawer.open { right: 0; }
   .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
   .close-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
   .nav-group { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; margin: 18px 0 8px; text-transform: uppercase; }
@@ -67,25 +78,22 @@
   }
   .nav-item:hover, .nav-item.active { background: #2a2a2e; color: var(--accent); font-weight: 600; }
 
-  /* Основной контент */
+  /* ========================================================================= */
+  /* 3. КОНТЕНТ, ПЛАШКИ-УВЕДОМЛЕНИЯ, КАРТОЧКИ, ФОРМЫ И СЕТКА ВЕРСТАКА 3Х3      */
+  /* ========================================================================= */
   main { max-width: 740px; margin: 0 auto; padding: 24px 16px 60px; }
   .page { display: none; }
   .page.active { display: block; }
   h1 { font-size: 28px; margin: 0 0 8px; line-height: 1.25; }
   .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
 
-  /* Плашки-уведомления (Callouts как в GitBook) */
-  .callout {
-    padding: 14px 16px; border-radius: 10px; margin-bottom: 16px;
-    border: 1px solid var(--border); font-size: 14px;
-  }
+  .callout { padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--border); font-size: 14px; }
   .callout-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
   .callout-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
   .callout-ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
   .callout-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
   .callout ul { margin: 6px 0 0; padding-left: 18px; color: var(--text); }
 
-  /* Карточки-кнопки навигации (как внизу скриншота) */
   .link-card {
     display: flex; align-items: center; justify-content: space-between;
     background: var(--card); border: 1px solid var(--border);
@@ -94,24 +102,34 @@
   }
   .link-card:hover { border-color: #45454b; background: #27272b; }
 
-  /* Формы, IP и аккордеон */
   .ip-box {
     display: inline-flex; align-items: center; gap: 10px; background: var(--card);
     border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px;
-    cursor: pointer; font-family: monospace; font-size: 15px; color: var(--accent); margin-bottom: 16px;
+    cursor: pointer; font-family: monospace; font-size: 15px; color: var(--accent); margin-bottom: 8px;
   }
   details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
   summary { font-weight: 600; cursor: pointer; }
   details ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: #d4d4d8; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; position: relative; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
-  input, textarea {
+  input, textarea, select {
     width: 100%; background: #161618; border: 1px solid var(--border);
     color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px;
   }
+  .pass-wrap { position: relative; display: flex; align-items: center; }
+  .pass-wrap input { padding-right: 38px; }
+  .eye-btn { position: absolute; right: 8px; background: transparent; border: none; color: var(--muted); cursor: pointer; display: flex; padding: 4px; }
   .btn-primary {
     width: 100%; background: var(--accent); color: #052e16; border: none;
     padding: 12px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 16px;
+  }
+  .btn-discord {
+    width: 100%; background: var(--discord); color: #fff; border: none;
+    padding: 11px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
+  }
+  .del-btn {
+    position: absolute; top: 14px; right: 14px; background: #3f1d1d; color: #fca5a5;
+    border: 1px solid #7f1d1d; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer;
   }
   .grid-3x3 {
     display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px);
@@ -136,15 +154,18 @@
 </head>
 <body>
 
+<!-- ========================================================================= -->
+<!-- 4. ВЕРХНЯЯ ШАПКА И ЛЕВОЕ БОКОВОЕ МЕНЮ НАВИГАЦИИ                           -->
+<!-- ========================================================================= -->
 <div class="topbar">
   <div class="topbar-left">
     <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
     <div class="brand">⚔️ MineShah <span>| WIKI</span></div>
   </div>
-  <button id="authBtn" class="auth-btn" onclick="loginDiscord()">Войти через Discord</button>
+  <button id="authBtn" class="auth-btn">🔐 Вход / Регистрация</button>
 </div>
 
-<div id="overlay" class="overlay" onclick="toggleMenu(false)"></div>
+<div id="overlay" class="overlay"></div>
 
 <aside id="drawer">
   <div class="drawer-head">
@@ -165,104 +186,59 @@
   <button class="nav-item" onclick="goPage('news', this)">📰 Новости и обновления</button>
   <button class="nav-item" onclick="goPage('events', this)">🎉 Ивенты</button>
   <button class="nav-item" onclick="goPage('polls', this)">📊 Голосования</button>
+
+  <!-- Скрытый пункт меню: появляется ТОЛЬКО для sai963369skorpun@gmail.com -->
+  <div id="adminNavGroup" style="display:none;">
+    <div class="nav-group" style="color:#fbbf24;">Управление</div>
+    <button class="nav-item" onclick="goPage('admin', this)" style="color:#fbbf24;">👑 Админ-панель</button>
+  </div>
 </aside>
+<!-- ========================================================================= -->
+<!-- 5. ОСНОВНОЙ КОНТЕНТ И СТРАНИЦЫ ПОРТАЛА                                    -->
+<!-- ========================================================================= -->
 <main>
-  <!-- СТРАНИЦА 1: ГЛАВНАЯ / ИНФОРМАЦИЯ -->
+  <!-- ГЛАВНАЯ -->
   <div id="home" class="page active">
-      <div id="globalBanner"></div>
+    <div id="globalBanner"></div>
     <h1>MineShah — ванильный сервер.</h1>
-    <p class="subtitle">Правила, подключение, кастомные крафты и игровые механики.</p>
+    <p class="subtitle">Информация о входе, правила, рецепты и механики проекта.</p>
 
     <div class="callout callout-danger">
       <div class="callout-title">⚠️ Доступ строго по заявкам</div>
-      Для игры на проекте необходимо <a href="#" onclick="goPage('apply'); return false;" style="color:#fca5a5; text-decoration:underline;">подать заявку</a> на участие и ознакомиться с правилами.
+      Для игры на проекте необходимо подать анкету и ознакомиться с правилами.
     </div>
 
     <div class="callout callout-warn">
-      <div class="callout-title">❕ Важная информация перед началом игры</div>
+      <div class="callout-title">❕ Важная информация перед стартом</div>
       <ul>
-        <li><b>Версия игры:</b> Minecraft Java <b>1.21.11</b>.</li>
-        <li><b>Экономика:</b> единая валюта сервера — <b>«ар»</b> (алмазная руда).</li>
-        <li><b>Правосудие:</b> все споры между игроками решаются в суде.</li>
-        <li><b>Поддержка:</b> по вопросам кастомных моделей и текстур пишите администрации.</li>
+        <li><b>Версия:</b> Minecraft Java 1.21.11.</li>
+        <li><b>Валюта:</b> алмазная руда («ар»).</li>
+        <li><b>Споры:</b> решаются через игровой суд.</li>
       </ul>
     </div>
 
     <div class="callout callout-ok">
-      <div class="callout-title">✅ Статус сервера и подключение</div>
+      <div class="callout-title">✅ Статус и адрес подключения</div>
       <div id="onlineStatus">Проверка онлайна...</div>
       <div style="margin-top:10px;">
         <span class="ip-box" onclick="copyIP()">📋 5.231.254.202:25753</span>
       </div>
     </div>
 
-    <div class="link-card" onclick="goPage('rules')">
-      <span>📜 Правила сервера</span>
-      <span>›</span>
-    </div>
-    <div class="link-card" onclick="goPage('apply')">
-      <span>📝 Подать заявку на сервер</span>
-      <span>›</span>
-    </div>
-    <div class="link-card" onclick="goPage('crafts')">
-      <span>田 Кастомные крафты</span>
-      <span>›</span>
-    </div>
-    <a id="discordCard" href="https://discord.gg" target="_blank" class="link-card">
-      <span>💬 Наш Discord-сервер</span>
-      <span>↗</span>
-    </a>
+    <div class="link-card" onclick="goPage('rules')"><span>📜 Правила сервера</span><span>›</span></div>
+    <div class="link-card" onclick="goPage('apply')"><span>📝 Подать заявку на сервер</span><span>›</span></div>
+    <div class="link-card" onclick="goPage('crafts')"><span>田 Кастомные крафты</span><span>›</span></div>
+    <a id="discordCard" href="#" target="_blank" class="link-card"><span>💬 Наш Discord-сервер</span><span>↗</span></a>
   </div>
 
-  <!-- СТРАНИЦА 2: ПРАВИЛА -->
+  <!-- ПРАВИЛА -->
   <div id="rules" class="page">
     <h1>Правила сервера</h1>
-    <p class="subtitle">Регистрируясь на MineShah, вы автоматически соглашаетесь со всеми пунктами ниже.</p>
-
-    <details open>
-      <summary>1. Общие положения</summary>
-      <ul>
-        <li><b>1.1</b> Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.</li>
-        <li><b>1.2</b> Администрация вправе изменять правила с уведомлением игроков.</li>
-        <li><b>1.3</b> Управление игровыми процессами ведётся администрацией по своему усмотрению.</li>
-        <li><b>1.4</b> Запрещено распространять информацию, нарушающую законодательство РФ.</li>
-        <li><b>1.5</b> Администрация сама выбирает вид и длительность наказания.</li>
-      </ul>
-    </details>
-
-    <details>
-      <summary>2. Игровой процесс и экономика</summary>
-      <ul>
-        <li><b>2.1</b> Запрещены оскорбительные постройки, застройка чужих регионов и лаг-машины.</li>
-        <li><b>2.2</b> Запрещено намеренно мешать нормальной игре других участников.</li>
-        <li><b>2.3</b> Запрещена реклама сторонних проектов в любом виде.</li>
-        <li><b>2.4</b> Запрещены читы и моды, дающие преимущество (мини-карта, Freecam, авто-кликеры).</li>
-        <li><b>2.5</b> Недопустимо разглашение личных данных игроков (адреса, фото, телефоны, IP).</li>
-        <li><b>2.6</b> Запрещены ловушки и трапки против других игроков.</li>
-        <li><b>2.7</b> Запрещено использование багов и дюпов.</li>
-        <li><b>2.8</b> Запрещена продажа игровых ресурсов за реальные деньги.</li>
-        <li><b>2.9</b> Запрещено убийство игроков без их согласия.</li>
-        <li><b>2.10</b> Запрещены кража, гриферство и порча чужих построек.</li>
-        <li><b>2.11</b> Запрещён вход или просмотр закрытых админом территорий.</li>
-        <li><b>2.12</b> Единая валютная единица сервера — «ар» (алмазная руда). Другие валюты запрещены.</li>
-        <li><b>2.13</b> Разногласия между игроками решаются судом; невыполнение решения наказывается.</li>
-      </ul>
-    </details>
-
-    <details>
-      <summary>3. Атмосфера и поддержка</summary>
-      <ul>
-        <li><b>3.1</b> Дома, базы, хранилища и авто-фермы желательно строить красиво.</li>
-        <li><b>3.2</b> Админы открыты к диалогу — всегда можно договориться.</li>
-        <li><b>3.3</b> Официального доната нет, но сервер можно поддержать добровольно.</li>
-        <li><b>3.4</b> Сервер держится на одном админе, который всегда готов помочь.</li>
-        <li><b>3.5</b> За общественные фермы и репорты багов выдаются игровые награды.</li>
-        <li><b>3.6</b> По вопросам кастомных механик, моделей и текстур обращайтесь к администрации.</li>
-      </ul>
-    </details>
+    <p class="subtitle">Играя на проекте, вы соглашаетесь со всеми пунктами ниже.</p>
+    <div id="rulesContainer"></div>
   </div>
 
-  <!-- СТРАНИЦА 3: ЗАЯВКА -->
+  <!-- ЗАЯВКА -->
   <div id="apply" class="page">
     <h1>Подать заявку на сервер</h1>
     <p class="subtitle">Почта поддержки: <b>help.mineshah@gmail.com</b></p>
@@ -270,11 +246,11 @@
       <form id="smpForm">
         <label>Ваш ник в Minecraft:</label>
         <input type="text" id="nickname" required placeholder="Например: Steve">
-        <label>Ваш Discord (заполнится сам при входе сверху):</label>
+        <label>Ваш Discord (заполнится при входе):</label>
         <input type="text" id="discordTag" required placeholder="Например: username">
         <label>Ваш возраст:</label>
         <input type="number" id="age" required min="10" max="99" placeholder="16">
-        <label>Расскажите о себе (планы на сервер):</label>
+        <label>Расскажите о себе (планы на игру):</label>
         <textarea id="about" rows="3" required placeholder="Люблю строить фермы и города..."></textarea>
         <button type="submit" class="btn-primary">Отправить заявку</button>
         <p id="statusMessage" style="font-weight:bold; margin-top:12px;"></p>
@@ -282,57 +258,55 @@
     </div>
   </div>
 
-  <!-- ОСТАЛЬНЫЕ РАЗДЕЛЫ ИЗ DATA.JSON -->
-  <div id="crafts" class="page">
-    <h1>Кастомные крафты</h1>
-    <p class="subtitle">Уникальные рецепты верстака на сервере MineShah.</p>
-    <div id="craftsList"></div>
-  </div>
+  <!-- РАЗДЕЛЫ ИЗ FIREBASE -->
+  <div id="crafts" class="page"><h1>Кастомные крафты</h1><div id="craftsList"></div></div>
+  <div id="mechanics" class="page"><h1>Уникальные механики</h1><div id="mechanicsList"></div></div>
+  <div id="news" class="page"><h1>Новости и обновления</h1><div id="postsList"></div></div>
+  <div id="events" class="page"><h1>Ивенты</h1><div id="eventsList"></div></div>
+  <div id="polls" class="page"><h1>Голосования</h1><div id="pollsList"></div></div>
 
-  <div id="mechanics" class="page">
-    <h1>Уникальные механики</h1>
-    <p class="subtitle">Особенности геймплея, команды и системы сервера.</p>
-    <div id="mechanicsList"></div>
-  </div>
+  <!-- АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ) -->
+  <div id="admin" class="page">
+    <h1>👑 Админ-панель MineShah</h1>
+    <p class="subtitle">Центр управления (доступно только Создателю).</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px;" onclick="switchAdminTab('pub', this)">➕ Публикация</button>
+      <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px; background:#27272a; color:#fff;" onclick="switchAdminTab('cmd', this)">💻 Консоль</button>
+      <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px; background:#27272a; color:#fff;" onclick="switchAdminTab('stat', this)">📊 Статистика</button>
+    </div>
 
-  <div id="news" class="page">
-    <h1>Новости и обновления</h1>
-    <p class="subtitle">Свежие изменения и патчноуты проекта.</p>
-    <div id="postsList"></div>
-  </div>
+    <div id="adm-pub" class="card">
+      <h3 style="margin-top:0;">📦 Опубликовать контент на сайт</h3>
+      <label>Раздел:</label>
+      <select id="genType" onchange="renderGenFields()">
+        <option value="posts">📰 Новости и обновления</option>
+        <option value="crafts">田 Кастомные крафты</option>
+        <option value="mechanics">⚙️ Уникальные механики</option>
+        <option value="events">🎉 Ивенты</option>
+        <option value="polls">📊 Голосования</option>
+      </select>
+      <div id="genFields"></div>
+      <button class="btn-primary" onclick="publishToFirebase()">🚀 Опубликовать</button>
+    </div>
 
-  <div id="events" class="page">
-    <h1>Ивенты</h1>
-    <p class="subtitle">Расписание серверных мероприятий.</p>
-    <div id="eventsList"></div>
-  </div>
+    <div id="adm-cmd" class="card" style="display:none; background:#0f1113;">
+      <h3 style="margin-top:0;">💻 Командная строка</h3>
+      <div id="termLog" style="font-family:monospace; font-size:13px; background:#090a0b; padding:12px; border-radius:8px; max-height:180px; overflow-y:auto; margin-bottom:10px;">
+        <div>[SYSTEM] Терминал готов. Введите /help</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="termInput" placeholder="/announce Текст..." style="font-family:monospace;" onkeydown="if(event.key==='Enter') runCmd()">
+        <button class="btn-primary" style="width:auto; margin:0; padding:0 18px;" onclick="runCmd()">OK</button>
+      </div>
+    </div>
 
-  <div id="polls" class="page">
-    <h1>Голосования</h1>
-    <p class="subtitle">Опросы игроков по развитию сервера.</p>
-    <div id="pollsList"></div>
+    <div id="adm-stat" style="display:none;"><div id="statsContent"></div></div>
   </div>
 </main>
 
-<style>
-  .ms-drawer {
-    position: fixed; top: 0; right: -340px; width: 320px; max-width: 90vw; height: 100%;
-    background: var(--sidebar); border-left: 1px solid var(--border);
-    z-index: 110; transition: 0.25s ease; padding: 18px; overflow-y: auto;
-  }
-  .ms-drawer.open { right: 0; }
-  .pass-wrap { position: relative; display: flex; align-items: center; }
-  .pass-wrap input { padding-right: 38px; }
-  .eye-btn {
-    position: absolute; right: 8px; background: transparent; border: none;
-    color: var(--muted); cursor: pointer; display: flex; padding: 4px;
-  }
-  .btn-discord {
-    width: 100%; background: var(--discord); color: #fff; border: none;
-    padding: 11px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
-  }
-</style>
-
+<!-- ========================================================================= -->
+<!-- 6. ПРАВОЕ ВЫЕЗЖАЮЩЕЕ МЕНЮ АККАУНТА И УВЕДОМЛЕНИЯ                          -->
+<!-- ========================================================================= -->
 <div id="ms-drawer" class="ms-drawer">
   <div class="drawer-head">
     <strong id="ms-drawer-title" style="font-size:16px;">🔐 Аккаунт</strong>
@@ -341,53 +315,11 @@
   <div id="ms-drawer-body"></div>
 </div>
 
-  <div id="adminNavGroup" style="display:none;">
-    <div class="nav-group" style="color:#fbbf24;">👑 Управление (Создатель)</div>
-    <button class="nav-item" onclick="goPage('stats', this)">📊 Статистика</button>
-    <button class="nav-item" onclick="goPage('console', this)">💻 Консоль</button>
-  </div>
-
-  <!-- СТРАНИЦА ДЛЯ СОЗДАТЕЛЯ: СТАТИСТИКА -->
-  <div id="stats" class="page">
-    <h1>📊 Статистика портала</h1>
-    <p class="subtitle">Доступно только создателю (sai963369skorpun@gmail.com).</p>
-    <div id="statsContent"></div>
-  </div>
-
-  <!-- СТРАНИЦА ДЛЯ СОЗДАТЕЛЯ: КОНСОЛЬ -->
-  <div id="console" class="page">
-    <h1>💻 Консоль управления</h1>
-    <p class="subtitle">Командная строка для объявлений и генератор записей в data.json.</p>
-
-    <div class="card" style="background:#0f1113; border-color:#333;">
-      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Терминал MineShah (введите <code>/help</code> для списка команд):</div>
-      <div id="termLog" style="font-family:monospace; font-size:13px; background:#090a0b; padding:12px; border-radius:8px; max-height:180px; overflow-y:auto; margin-bottom:10px; color:#d4d4d8;">
-        <div>[SYSTEM] Консоль инициализирована. Ожидание команд...</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="termInput" placeholder="/announce Технические работы в 19:00" style="font-family:monospace;" onkeydown="if(event.key==='Enter') runCmd()">
-        <button class="btn-primary" style="width:auto; margin:0; padding:0 18px;" onclick="runCmd()">Выполнить</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;">📦 Добавить контент в data.json</h3>
-      <label>Что добавляем?</label>
-      <select id="genType" onchange="renderGenFields()" style="width:100%; background:#161618; border:1px solid var(--border); color:var(--text); padding:10px; border-radius:8px;">
-        <option value="posts">📰 Новость / Обновление</option>
-        <option value="crafts">田 Кастомный крафт</option>
-        <option value="mechanics">⚙️ Уникальная механика</option>
-        <option value="events">🎉 Ивент</option>
-        <option value="polls">📊 Голосование</option>
-      </select>
-      <div id="genFields"></div>
-      <button class="btn-primary" onclick="generateJsonSnippet()">Сформировать и скопировать код</button>
-      <textarea id="genOutput" rows="6" readonly style="margin-top:12px; font-family:monospace; font-size:12px; display:none;"></textarea>
-    </div>
-  </div>
-
 <div id="toast"></div>
 <script>
+  // =========================================================================
+  // 7. КОНФИГУРАЦИЯ, ПОДКЛЮЧЕНИЕ FIREBASE И БАЗОВЫЕ УТИЛИТЫ
+  // =========================================================================
   const CLIENT_ID = "1588177369708109958";
   const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
   const SITE_URL = "https://" + "sai-963.github.io" + "/mineshah/";
@@ -399,124 +331,69 @@
   const EYE_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_SHUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
-  if (document.getElementById('discordCard')) document.getElementById('discordCard').href = INVITE_URL;
+  document.getElementById('discordCard').href = INVITE_URL;
 
-  function getJ(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
-  function setJ(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
-  function hashP(s) { return btoa(unescape(encodeURIComponent(s))); }
+  const getJ = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
+  const setJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const hashP = s => btoa(unescape(encodeURIComponent(s)));
 
-  // Работа с Firebase REST API
-  async function fbGet(path) {
-    try {
-      const r = await fetch(`${FB_URL}/${path}.json`);
-      return r.ok ? await r.json() : null;
-    } catch { return null; }
-  }
-  async function fbPut(path, data) {
-    try {
-      await fetch(`${FB_URL}/${path}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-    } catch {}
-  }
-  async function fbPost(path, data) {
-    try {
-      await fetch(`${FB_URL}/${path}.json`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-    } catch {}
-  }
+  async function fbGet(p) { try { const r = await fetch(`${FB_URL}/${p}.json`); return r.ok ? await r.json() : null; } catch { return null; } }
+  async function fbPut(p, d) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch {} }
+  async function fbPost(p, d) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch {} }
+  async function fbDel(p) { try { await fetch(`${FB_URL}/${p}.json`, { method: 'DELETE' }); } catch {} }
 
-  // Учёт общего визита в Firebase
-  (async function trackVisit() {
-    const v = await fbGet('stats/visits');
-    await fbPut('stats/visits', (typeof v === 'number' ? v : 0) + 1);
-  })();
+  (async () => { const v = await fbGet('stats/visits'); await fbPut('stats/visits', (typeof v === 'number' ? v : 0) + 1); })();
 
   function showToast(msg) {
     const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.style.display = 'block';
-    clearTimeout(window._msT);
-    window._msT = setTimeout(() => t.style.display = 'none', 3000);
+    t.innerText = msg; t.style.display = 'block';
+    clearTimeout(window._msT); window._msT = setTimeout(() => t.style.display = 'none', 3000);
   }
 
-  function toggleMenu(open) {
-    document.getElementById('drawer').classList.toggle('open', open);
-    document.getElementById('overlay').classList.toggle('open', open);
-  }
+  function copyIP() { navigator.clipboard.writeText("5.231.254.202:25753"); showToast("✅ IP скопирован!"); }
 
-  function closeAuthDrawer() {
-    document.getElementById('ms-drawer').classList.remove('open');
-    document.getElementById('overlay').classList.remove('open');
-  }
-
+  // =========================================================================
+  // 8. НАВИГАЦИЯ, ПРАВИЛА И ОНЛАЙН СЕРВЕРА
+  // =========================================================================
+  function toggleMenu(o) { document.getElementById('drawer').classList.toggle('open', o); document.getElementById('overlay').classList.toggle('open', o); }
+  function closeAuthDrawer() { document.getElementById('ms-drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
   document.getElementById('overlay').onclick = () => { toggleMenu(false); closeAuthDrawer(); };
 
   function goPage(id, btn) {
-    if ((id === 'stats' || id === 'console') && !isCreator()) {
-      return showToast("⛔ Доступно только создателю!");
-    }
+    if (id === 'admin' && !isCreator()) return showToast("⛔ Доступно только Создателю!");
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    else {
-      const m = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
-      if (m) m.classList.add('active');
-    }
-    if (id === 'stats') renderStats();
-    if (id === 'console') renderGenFields();
-    toggleMenu(false);
-    window.scrollTo(0, 0);
+    else { const m = document.querySelector(`.nav-item[onclick*="'${id}'"]`); if (m) m.classList.add('active'); }
+    if (id === 'admin') { renderGenFields(); renderStats(); }
+    toggleMenu(false); window.scrollTo(0, 0);
   }
 
-  function copyIP() {
-    navigator.clipboard.writeText("5.231.254.202:25753");
-    showToast("✅ IP скопирован в буфер обмена!");
-  }
+  // Отрисовка сворачиваемых правил
+  const RULES_DATA = [
+    { title: "1. Общие положения", open: true, items: ["1.1 Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.", "1.2 Администрация вправе изменять правила с уведомлением игроков.", "1.3 Управление игровыми процессами ведётся администрацией по своему усмотрению.", "1.4 Запрещено распространять информацию, нарушающую законодательство РФ.", "1.5 Администрация сама выбирает вид и длительность наказания."] },
+    { title: "2. Игровой процесс и экономика", open: false, items: ["2.1 Запрещены оскорбительные постройки, застройка чужих регионов и лаг-машины.", "2.2 Запрещено намеренно мешать нормальной игре других участников.", "2.3 Запрещена реклама сторонних проектов в любом виде.", "2.4 Запрещены читы и моды, дающие преимущество (мини-карта, Freecam, авто-кликеры).", "2.5 Недопустимо разглашение личных данных игроков (адреса, фото, телефоны, IP).", "2.6 Запрещены ловушки и трапки против других игроков.", "2.7 Запрещено использование багов и дюпов.", "2.8 Запрещена продажа игровых ресурсов за реальные деньги.", "2.9 Запрещено убийство игроков без их согласия.", "2.10 Запрещены кража, гриферство и порча чужих построек.", "2.11 Запрещён вход или просмотр закрытых админом территорий.", "2.12 Единая валютная единица сервера — «ар» (алмазная руда). Другие валюты запрещены.", "2.13 Разногласия между игроками решаются судом; невыполнение решения наказывается."] },
+    { title: "3. Атмосфера и поддержка", open: false, items: ["3.1 Дома, базы, хранилища и авто-фермы желательно строить красиво.", "3.2 Админы открыты к диалогу — всегда можно договориться.", "3.3 Официального доната нет, но сервер можно поддержать добровольно.", "3.4 Сервер держится на одном админе, который всегда готов помочь.", "3.5 За общественные фермы и репорты багов выдаются игровые награды.", "3.6 По вопросам кастомных механик, моделей и текстур обращайтесь к администрации."] }
+  ];
+  document.getElementById('rulesContainer').innerHTML = RULES_DATA.map(g => `<details ${g.open ? 'open' : ''}><summary>${g.title}</summary><ul>${g.items.map(i => `<li><b>${i.split(' ')[0]}</b> ${i.slice(i.indexOf(' ') + 1)}</li>`).join('')}</ul></details>`).join('');
 
-  // Живой онлайн сервера
-  fetch("https://mcsrvstat.us")
-    .then(r => r.json())
-    .then(d => {
-      document.getElementById('onlineStatus').innerText = d.online
-        ? `🟢 Сервер онлайн: ${d.players.online} / ${d.players.max} игроков`
-        : "🔴 Сервер сейчас оффлайн";
-    })
-    .catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
+  fetch("https://mcsrvstat.us").then(r => r.json()).then(d => {
+    document.getElementById('onlineStatus').innerText = d.online ? `🟢 Онлайн: ${d.players.online} / ${d.players.max} игроков` : "🔴 Сервер сейчас оффлайн";
+  }).catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
 
-  // --- АККАУНТЫ И ПРОВЕРКА СОЗДАТЕЛЯ ---
-  function getUser() {
-    const id = localStorage.getItem('ms_active_uid');
-    return id ? (getJ('ms_accounts', {})[id] || null) : null;
-  }
-
-  function isCreator() {
-    const u = getUser();
-    if (!u) return false;
-    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase().trim();
-    return em === CREATOR_EMAIL.toLowerCase();
-  }
-
-  function getRank(u) {
-    if (!u) return 'Гость';
-    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase().trim();
-    if (em === CREATOR_EMAIL.toLowerCase()) return '👑 Создатель MineShah';
-    return 'Игрок';
-  }
+  // =========================================================================
+  // 9. СИСТЕМА АККАУНТОВ И ПРОВЕРКА ПРАВ СОЗДАТЕЛЯ
+  // =========================================================================
+  function getUser() { const id = localStorage.getItem('ms_active_uid'); return id ? (getJ('ms_accounts', {})[id] || null) : null; }
+  function isCreator() { const u = getUser(); return !!(u && (u.discordVerifiedEmail || u.email || '').toLowerCase().trim() === CREATOR_EMAIL.toLowerCase()); }
+  function getRank(u) { return !u ? 'Гость' : (isCreator() ? '👑 Создатель MineShah' : 'Игрок'); }
 
   function renderNavbar() {
     const u = getUser();
     const btn = document.getElementById('authBtn');
     const dsInput = document.getElementById('discordTag');
-    const adminNav = document.getElementById('adminNavGroup');
-    if (adminNav) adminNav.style.display = isCreator() ? 'block' : 'none';
-
+    document.getElementById('adminNavGroup').style.display = isCreator() ? 'block' : 'none';
     if (u) {
       btn.innerHTML = `<img src="${u.avatar || DEFAULT_AVA}"> <span>${u.username}</span>`;
       btn.onclick = () => openAuthDrawer('profile');
@@ -527,102 +404,61 @@
     }
   }
 
-  function loginDiscord() { openAuthDrawer('auth'); }
-
   function startDiscordOAuth() {
-    const url = "https://" + "discord.com" + "/oauth2/authorize?client_id=" + CLIENT_ID +
-      "&redirect_uri=" + encodeURIComponent(SITE_URL) + "&response_type=token&scope=identify%20email";
-    window.location.href = url;
+    window.location.href = "https://" + "discord.com" + "/oauth2/authorize?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(SITE_URL) + "&response_type=token&scope=identify%20email";
   }
 
   function checkOAuth() {
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    const token = new URLSearchParams(hash).get('access_token');
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('access_token');
     if (!token) return;
     history.replaceState(null, null, window.location.pathname);
-
-    fetch("https://" + "discord.com" + "/api/users/@me", { headers: { authorization: "Bearer " + token } })
-      .then(r => r.json())
-      .then(async du => {
-        if (!du.id) return;
-        const ava = du.avatar ? ("https://" + "discordapp.com" + "/avatars/" + du.id + "/" + du.avatar + ".png") : DEFAULT_AVA;
-        const pending = {
-          id: du.id, username: du.global_name || du.username, tag: du.username,
-          email: du.email || '', verified: !!du.verified, avatar: ava
-        };
-        const localAccs = getJ('ms_accounts', {});
-        const cloudAcc = await fbGet('users/' + du.id);
-        const existing = cloudAcc || localAccs[du.id];
-
-        if (existing) {
-          existing.avatar = ava;
-          existing.username = pending.username;
-          if (pending.verified && pending.email) existing.discordVerifiedEmail = pending.email;
-          localAccs[du.id] = existing;
-          setJ('ms_accounts', localAccs);
-          await fbPut('users/' + du.id, existing);
-          localStorage.setItem('ms_active_uid', du.id);
-          renderNavbar();
-          showToast("✅ Вход выполнен: " + pending.username);
-        } else {
-          sessionStorage.setItem('ms_pending_dc', JSON.stringify(pending));
-          openAuthDrawer('register');
-        }
-      });
-  }
-  function bindEyes(root) {
-    root.querySelectorAll('.eye-btn').forEach(btn => {
-      btn.onclick = () => {
-        const inp = btn.parentElement.querySelector('input');
-        const show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        btn.innerHTML = show ? EYE_SHUT : EYE_OPEN;
-      };
+    fetch("https://" + "discord.com" + "/api/users/@me", { headers: { authorization: "Bearer " + token } }).then(r => r.json()).then(async du => {
+      if (!du.id) return;
+      const ava = du.avatar ? ("https://" + "discordapp.com" + "/avatars/" + du.id + "/" + du.avatar + ".png") : DEFAULT_AVA;
+      const pending = { id: du.id, username: du.global_name || du.username, tag: du.username, email: du.email || '', verified: !!du.verified, avatar: ava };
+      const localAccs = getJ('ms_accounts', {});
+      const existing = (await fbGet('users/' + du.id)) || localAccs[du.id];
+      if (existing) {
+        existing.avatar = ava; existing.username = pending.username;
+        if (pending.verified && pending.email) existing.discordVerifiedEmail = pending.email;
+        localAccs[du.id] = existing; setJ('ms_accounts', localAccs);
+        await fbPut('users/' + du.id, existing);
+        localStorage.setItem('ms_active_uid', du.id);
+        renderNavbar(); loadAllContent(); showToast("✅ Вход выполнен: " + pending.username);
+      } else {
+        sessionStorage.setItem('ms_pending_dc', JSON.stringify(pending));
+        openAuthDrawer('register');
+      }
     });
   }
 
-  function passField(id, ph) {
-    return `<div class="pass-wrap" style="margin-top:8px;"><input id="${id}" type="password" placeholder="${ph}"><button type="button" class="eye-btn">${EYE_OPEN}</button></div>`;
+  function bindEyes(root) {
+    root.querySelectorAll('.eye-btn').forEach(b => b.onclick = () => {
+      const i = b.parentElement.querySelector('input');
+      const s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.innerHTML = s ? EYE_SHUT : EYE_OPEN;
+    });
   }
+  const passField = (id, ph) => `<div class="pass-wrap" style="margin-top:8px;"><input id="${id}" type="password" placeholder="${ph}"><button type="button" class="eye-btn">${EYE_OPEN}</button></div>`;
 
   function openAuthDrawer(mode) {
     toggleMenu(false);
     document.getElementById('ms-drawer').classList.add('open');
     document.getElementById('overlay').classList.add('open');
-    const title = document.getElementById('ms-drawer-title');
-    const body = document.getElementById('ms-drawer-body');
+    const title = document.getElementById('ms-drawer-title'), body = document.getElementById('ms-drawer-body');
 
     if (mode === 'auth') {
       title.textContent = '🔐 Вход и регистрация';
-      body.innerHTML = `
-        <div class="card">
-          <strong style="display:block; margin-bottom:8px;">Войти в аккаунт:</strong>
-          <input id="lg-login" placeholder="Ник, тег или почта...">
-          ${passField('lg-pass', 'Пароль...')}
-          <button type="button" id="lg-submit" class="btn-primary">Войти</button>
-        </div>
-        <div class="card">
-          <strong style="display:block; margin-bottom:6px;">Новый аккаунт (через Discord):</strong>
-          <p style="color:var(--muted); font-size:12px; margin:0 0 8px;">Подтянем ник, аватарку и почту из Discord, затем вы зададите пароль.</p>
-          <button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button>
-        </div>`;
+      body.innerHTML = `<div class="card"><strong style="display:block;margin-bottom:8px;">Войти в аккаунт:</strong><input id="lg-login" placeholder="Ник, тег или почта...">${passField('lg-pass', 'Пароль...')}<button type="button" id="lg-submit" class="btn-primary">Войти</button></div><div class="card"><strong style="display:block;margin-bottom:6px;">Новый аккаунт (через Discord):</strong><p style="color:var(--muted);font-size:12px;margin:0 0 8px;">Подтянем ник, аватарку и почту, затем вы зададите пароль.</p><button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button></div>`;
       bindEyes(body);
       document.getElementById('dc-reg-btn').onclick = startDiscordOAuth;
       document.getElementById('lg-submit').onclick = async () => {
-        const q = document.getElementById('lg-login').value.trim().toLowerCase();
-        const p = document.getElementById('lg-pass').value;
-        const cloudUsers = await fbGet('users') || {};
-        const localUsers = getJ('ms_accounts', {});
-        const all = Object.values({ ...localUsers, ...cloudUsers });
-        const found = all.find(a =>
-          a.username.toLowerCase() === q || a.tag.toLowerCase() === q || (a.email && a.email.toLowerCase() === q)
-        );
+        const q = document.getElementById('lg-login').value.trim().toLowerCase(), p = document.getElementById('lg-pass').value;
+        const all = Object.values({ ...getJ('ms_accounts', {}), ...(await fbGet('users') || {}) });
+        const found = all.find(a => a.username.toLowerCase() === q || a.tag.toLowerCase() === q || (a.email && a.email.toLowerCase() === q));
         if (!found || found.passwordHash !== hashP(p)) return showToast('❌ Неверный логин или пароль');
-        localUsers[found.id] = found;
-        setJ('ms_accounts', localUsers);
+        const loc = getJ('ms_accounts', {}); loc[found.id] = found; setJ('ms_accounts', loc);
         localStorage.setItem('ms_active_uid', found.id);
-        renderNavbar(); closeAuthDrawer(); showToast('✅ Добро пожаловать, ' + found.username + '!');
+        renderNavbar(); loadAllContent(); closeAuthDrawer(); showToast('✅ Добро пожаловать, ' + found.username + '!');
       };
     }
 
@@ -630,74 +466,41 @@
       const pd = JSON.parse(sessionStorage.getItem('ms_pending_dc') || 'null');
       if (!pd) return openAuthDrawer('auth');
       title.textContent = '📝 Завершение регистрации';
-      body.innerHTML = `
-        <div class="card">
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-            <img src="${pd.avatar}" style="width:46px; height:46px; border-radius:50%;">
-            <div><strong>${pd.username}</strong><div style="font-size:12px; color:var(--muted);">@${pd.tag}</div></div>
-          </div>
-          <input id="rg-email" value="${pd.email || ''}" ${pd.verified && pd.email ? 'readonly' : ''} placeholder="Ваша почта...">
-          ${passField('rg-p1', 'Придумайте пароль (от 4 символов)...')}
-          ${passField('rg-p2', 'Повторите пароль...')}
-          <button type="button" id="rg-save" class="btn-primary">Создать аккаунт</button>
-        </div>`;
+      body.innerHTML = `<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="${pd.avatar}" style="width:46px;height:46px;border-radius:50%;"><div><strong>${pd.username}</strong><div style="font-size:12px;color:var(--muted);">@${pd.tag}</div></div></div><input id="rg-email" value="${pd.email || ''}" ${pd.verified && pd.email ? 'readonly' : ''} placeholder="Ваша почта...">${passField('rg-p1', 'Придумайте пароль (от 4 символов)...')}${passField('rg-p2', 'Повторите пароль...')}<button type="button" id="rg-save" class="btn-primary">Создать аккаунт</button></div>`;
       bindEyes(body);
       document.getElementById('rg-save').onclick = async () => {
-        const em = document.getElementById('rg-email').value.trim();
-        const p1 = document.getElementById('rg-p1').value;
-        const p2 = document.getElementById('rg-p2').value;
+        const em = document.getElementById('rg-email').value.trim(), p1 = document.getElementById('rg-p1').value, p2 = document.getElementById('rg-p2').value;
         if (!em || !em.includes('@')) return showToast('⚠️ Укажите корректную почту');
         if (p1.length < 4) return showToast('⚠️ Пароль минимум 4 символа');
         if (p1 !== p2) return showToast('⚠️ Пароли не совпадают');
-        if (em.toLowerCase() === CREATOR_EMAIL.toLowerCase() && !pd.verified) {
-          return showToast('❌ Почта Создателя должна быть подтверждена в Discord!');
-        }
-        const newUser = {
-          id: pd.id, username: pd.username, tag: pd.tag, avatar: pd.avatar,
-          email: em, discordVerifiedEmail: (pd.verified ? pd.email : ''),
-          passwordHash: hashP(p1), createdAt: new Date().toLocaleDateString('ru-RU')
-        };
-        const accs = getJ('ms_accounts', {});
-        accs[pd.id] = newUser;
-        setJ('ms_accounts', accs);
-        await fbPut('users/' + pd.id, newUser);
-        sessionStorage.removeItem('ms_pending_dc');
-        localStorage.setItem('ms_active_uid', pd.id);
-        renderNavbar(); closeAuthDrawer(); showToast('🎉 Аккаунт зарегистрирован!');
+        if (em.toLowerCase() === CREATOR_EMAIL.toLowerCase() && !pd.verified) return showToast('❌ Почта Создателя должна быть подтверждена в Discord!');
+        const nu = { id: pd.id, username: pd.username, tag: pd.tag, avatar: pd.avatar, email: em, discordVerifiedEmail: (pd.verified ? pd.email : ''), passwordHash: hashP(p1), createdAt: new Date().toLocaleDateString('ru-RU') };
+        const accs = getJ('ms_accounts', {}); accs[pd.id] = nu; setJ('ms_accounts', accs);
+        await fbPut('users/' + pd.id, nu);
+        sessionStorage.removeItem('ms_pending_dc'); localStorage.setItem('ms_active_uid', pd.id);
+        renderNavbar(); loadAllContent(); closeAuthDrawer(); showToast('🎉 Аккаунт зарегистрирован!');
       };
     }
 
     if (mode === 'profile') {
-      const u = getUser();
-      if (!u) return openAuthDrawer('auth');
+      const u = getUser(); if (!u) return openAuthDrawer('auth');
       title.textContent = '👤 Профиль игрока';
-      body.innerHTML = `
-        <div class="card">
-          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-            <img src="${u.avatar || DEFAULT_AVA}" style="width:52px; height:52px; border-radius:50%;">
-            <div>
-              <strong style="font-size:16px;">${u.username}</strong>
-              <div style="font-size:12px; color:var(--accent); font-weight:600;">${getRank(u)}</div>
-              <div style="font-size:12px; color:var(--muted);">@${u.tag}</div>
-            </div>
-          </div>
-          <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-            Почта: <b style="color:var(--text);">${u.email}</b><br>
-            Регистрация: <b style="color:var(--text);">${u.createdAt}</b>
-          </div>
-          ${isCreator() ? `<button type="button" onclick="goPage('console'); closeAuthDrawer();" class="btn-primary" style="margin-top:0; background:#fbbf24; color:#1c1917;">💻 Открыть консоль</button>
-          <button type="button" onclick="goPage('stats'); closeAuthDrawer();" class="btn-primary" style="margin-top:8px; background:#38bdf8; color:#082f49;">📊 Статистика портала</button>` : ''}
-          <button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:8px;">📝 Подать заявку на сервер</button>
-          <button type="button" id="logout-btn" style="width:100%; background:#3f1d1d; color:#fca5a5; border:1px solid #7f1d1d; padding:10px; border-radius:8px; margin-top:10px; cursor:pointer; font-weight:600;">Выйти из аккаунта</button>
-        </div>`;
-      document.getElementById('logout-btn').onclick = () => {
-        localStorage.removeItem('ms_active_uid');
-        renderNavbar(); closeAuthDrawer(); goPage('home'); showToast('👋 Вы вышли из аккаунта');
-      };
+      body.innerHTML = `<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><img src="${u.avatar || DEFAULT_AVA}" style="width:52px;height:52px;border-radius:50%;"><div><strong style="font-size:16px;">${u.username}</strong><div style="font-size:12px;color:var(--accent);font-weight:600;">${getRank(u)}</div><div style="font-size:12px;color:var(--muted);">@${u.tag}</div></div></div><div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Почта: <b style="color:var(--text);">${u.email}</b><br>Регистрация: <b style="color:var(--text);">${u.createdAt}</b></div><button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:0;">📝 Подать заявку на сервер</button><button type="button" id="logout-btn" style="width:100%;background:#3f1d1d;color:#fca5a5;border:1px solid #7f1d1d;padding:10px;border-radius:8px;margin-top:10px;cursor:pointer;font-weight:600;">Выйти из аккаунта</button></div>`;
+      document.getElementById('logout-btn').onclick = () => { localStorage.removeItem('ms_active_uid'); renderNavbar(); loadAllContent(); closeAuthDrawer(); goPage('home'); showToast('👋 Вы вышли'); };
     }
   }
+  // =========================================================================
+  // 10. АДМИН-ПАНЕЛЬ: ВКЛАДКИ, КОНСОЛЬ И ПУБЛИКАЦИЯ В FIREBASE В 1 КЛИК
+  // =========================================================================
+  function switchAdminTab(tab, btn) {
+    ['pub', 'cmd', 'stat'].forEach(t => document.getElementById('adm-' + t).style.display = (t === tab ? 'block' : 'none'));
+    btn.parentElement.querySelectorAll('button').forEach(b => {
+      b.style.background = (b === btn) ? 'var(--accent)' : '#27272a';
+      b.style.color = (b === btn) ? '#052e16' : '#fff';
+    });
+    if (tab === 'stat') renderStats();
+  }
 
-  // --- ОБЛАЧНЫЕ ОБЪЯВЛЕНИЯ, КОНСОЛЬ И СТАТИСТИКА ---
   async function loadBanner() {
     const box = document.getElementById('globalBanner');
     if (!box) return;
@@ -726,18 +529,16 @@
     const argStr = args.join(' ');
 
     if (cmd === '/help') {
-      logTerm('Команды: /announce [текст] — закрепить объявление для всех | /clear — убрать объявление | /stats — открыть статистику | /cls — очистить терминал', '#93c5fd');
+      logTerm('Команды: /announce [текст] — закрепить объявление для всех | /clear — убрать объявление | /cls — очистить экран', '#93c5fd');
     } else if (cmd === '/announce') {
       if (!argStr) return logTerm('Ошибка: укажите текст после /announce', '#fca5a5');
       await fbPut('announce', argStr);
       await loadBanner();
-      logTerm('✅ Объявление опубликовано в Firebase для всех игроков!', '#6ee7b7');
+      logTerm('✅ Объявление опубликовано для всех игроков!', '#6ee7b7');
     } else if (cmd === '/clear') {
       await fbPut('announce', null);
       await loadBanner();
-      logTerm('🗑️ Объявление удалено у всех.', '#fcd34d');
-    } else if (cmd === '/stats') {
-      goPage('stats');
+      logTerm('🗑️ Объявление удалено.', '#fcd34d');
     } else if (cmd === '/cls') {
       document.getElementById('termLog').innerHTML = '';
     } else {
@@ -749,9 +550,9 @@
     const type = document.getElementById('genType').value;
     const box = document.getElementById('genFields');
     if (type === 'posts') {
-      box.innerHTML = `<label>Тег (например, Обновление):</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
+      box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
     } else if (type === 'crafts') {
-      box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов верстака через запятую (напр: ,Стекло,,Стекло,Рамка,Стекло,,Стекло,):</label><input id="g_grid"><label>Результат:</label><input id="g_res">`;
+      box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов верстака через запятую (пустые оставь пустыми, напр: ,Стекло,,Стекло,Рамка,Стекло,,Стекло,):</label><input id="g_grid"><label>Результат:</label><input id="g_res">`;
     } else if (type === 'mechanics') {
       box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
     } else if (type === 'events') {
@@ -761,31 +562,50 @@
     }
   }
 
-  function generateJsonSnippet() {
+  async function publishToFirebase() {
+    if (!isCreator()) return;
     const type = document.getElementById('genType').value;
-    let obj = {};
+    const id = 'item_' + Date.now();
+    let obj = { id };
+
     if (type === 'posts') {
-      obj = { tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value };
+      obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value };
+      if (!obj.title) return showToast("⚠️ Введите заголовок!");
     } else if (type === 'crafts') {
       const arr = (document.getElementById('g_grid').value + ',,,,,,,,').split(',').slice(0, 9).map(s => s.trim());
-      obj = { name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid: arr, result: document.getElementById('g_res').value };
+      obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid: arr, result: document.getElementById('g_res').value };
+      if (!obj.name) return showToast("⚠️ Введите название крафта!");
     } else if (type === 'mechanics') {
-      obj = { title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value };
+      obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value };
+      if (!obj.title) return showToast("⚠️ Введите название механики!");
     } else if (type === 'events') {
-      obj = { title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value };
+      obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value };
+      if (!obj.title) return showToast("⚠️ Введите название ивента!");
     } else if (type === 'polls') {
       obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean) };
+      if (!obj.question || obj.options.length < 2) return showToast("⚠️ Укажите вопрос и минимум 2 варианта!");
     }
-    const out = document.getElementById('genOutput');
-    out.style.display = 'block';
-    out.value = JSON.stringify(obj, null, 2);
-    navigator.clipboard.writeText(out.value);
-    showToast("📋 Объект скопирован! Вставь его в массив \"" + type + "\" в data.json");
+
+    await fbPut(`content/${type}/${obj.id}`, obj);
+    renderGenFields();
+    await loadAllContent();
+    showToast("✅ Опубликовано на сайте в реальном времени!");
   }
 
+  async function deleteContentItem(type, id) {
+    if (!isCreator() || !confirm("Удалить эту запись с сайта?")) return;
+    await fbDel(`content/${type}/${id}`);
+    await loadAllContent();
+    showToast("🗑️ Запись удалена");
+  }
+
+  // =========================================================================
+  // 11. СТАТИСТИКА ПОРТАЛА И СКАЧИВАНИЕ ОТЧЁТА (.JSON)
+  // =========================================================================
   async function renderStats() {
     const box = document.getElementById('statsContent');
-    box.innerHTML = '<div class="empty-state">Загрузка данных из Firebase...</div>';
+    if (!box) return;
+    box.innerHTML = '<div class="empty-state">Загрузка статистики из Firebase...</div>';
     const cloudUsers = await fbGet('users') || {};
     const cloudApps = await fbGet('applications') || {};
     const visits = await fbGet('stats/visits') || 1;
@@ -794,75 +614,84 @@
 
     box.innerHTML = `
       <div class="card" style="display:flex; gap:16px; flex-wrap:wrap; justify-content:space-around; text-align:center;">
-        <div><div style="font-size:24px; font-weight:700; color:var(--accent);">${accs.length}</div><small style="color:var(--muted);">Всего игроков</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${apps.length}</div><small style="color:var(--muted);">Заявок подано</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#93c5fd;">${visits}</div><small style="color:var(--muted);">Всего визитов</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:var(--accent);">${accs.length}</div><small style="color:var(--muted);">Аккаунтов</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${apps.length}</div><small style="color:var(--muted);">Заявок</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#93c5fd;">${visits}</div><small style="color:var(--muted);">Визитов</small></div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">👥 Все зарегистрированные пользователи (Firebase)</h3>
-        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет зарегистрированных пользователей.</div>'}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">👥 Зарегистрированные игроки</h3>
+          <button onclick="downloadBackup()" style="background:#27272a; color:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">💾 Скачать отчёт (.json)</button>
+        </div>
+        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">📝 Последние заявки на сервер</h3>
+        <h3 style="margin-top:0;">📝 История заявок на сервер</h3>
         ${apps.length ? apps.reverse().map(ap => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${ap.nick}</b> (DS: ${ap.ds}, ${ap.age} лет) — <small style="color:var(--muted);">${ap.date}</small></div>`).join('') : '<div class="empty-state">Пока нет заявок.</div>'}
       </div>`;
   }
 
-  renderNavbar();
-  loadBanner();
-  checkOAuth();
+  async function downloadBackup() {
+    const fullDb = await fbGet('') || {};
+    const blob = new Blob([JSON.stringify(fullDb, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mineshah_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    showToast("💾 Отчёт скачан!");
+  }
 
-  // --- ЗАГРУЗКА РАЗДЕЛОВ ИЗ DATA.JSON ---
-  async function renderData(data) {
-    const crafts = data.crafts || [];
+  // =========================================================================
+  // 12. ОТРИСОВКА КОНТЕНТА ИЗ FIREBASE И ОТПРАВКА ЗАЯВОК В DISCORD
+  // =========================================================================
+  async function loadAllContent() {
+    const content = await fbGet('content') || {};
+    const admin = isCreator();
+    const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="deleteContentItem('${type}', '${id}')">🗑</button>` : '';
+
+    const crafts = Object.values(content.crafts || {});
     document.getElementById('craftsList').innerHTML = crafts.length
-      ? crafts.map(c => `<div class="card"><strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p><div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;"><div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div><div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div></div></div>`).join('')
+      ? crafts.map(c => `<div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p><div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;"><div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div><div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div></div></div>`).join('')
       : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
 
-    const mechanics = data.mechanics || [];
+    const mechanics = Object.values(content.mechanics || {});
     document.getElementById('mechanicsList').innerHTML = mechanics.length
-      ? mechanics.map(m => `<div class="card"><b style="color:var(--accent); font-size:16px;">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p></div>`).join('')
+      ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent); font-size:16px;">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p></div>`).join('')
       : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
 
-    const posts = data.posts || [];
+    const posts = Object.values(content.posts || {}).reverse();
     document.getElementById('postsList').innerHTML = posts.length
-      ? posts.map(p => `<div class="card"><small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p></div>`).join('')
+      ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p></div>`).join('')
       : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
 
-    const events = data.events || [];
+    const events = Object.values(content.events || {});
     document.getElementById('eventsList').innerHTML = events.length
-      ? events.map(e => `<div class="card"><b style="color:#fcd34d; font-size:16px;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p></div>`).join('')
+      ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d; font-size:16px;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p></div>`).join('')
       : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
-    const polls = data.polls || [];
+    const polls = Object.values(content.polls || {});
     const cloudVotes = await fbGet('votes') || {};
     document.getElementById('pollsList').innerHTML = polls.length
       ? polls.map(poll => {
           const saved = localStorage.getItem('vote_' + poll.id);
           const pVotes = cloudVotes[poll.id] || {};
-          return `<div class="card"><b>${poll.question}</b>${poll.options.map((opt, idx) => {
+          return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${poll.options.map((opt, idx) => {
             const cnt = Object.values(pVotes).filter(v => v === idx).length;
-            return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
+            return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
           }).join('')}</div>`;
         }).join('')
       : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
   }
 
-  fetch('data.json?v=' + Date.now())
-    .then(r => r.ok ? r.json() : {})
-    .then(renderData)
-    .catch(() => renderData({}));
-
-  async function vote(pollId, idx, btn) {
+  async function vote(pollId, idx) {
     const u = getUser();
     const voterId = u ? u.id : ('guest_' + (localStorage.getItem('ms_guest_id') || (() => { const g = Date.now(); localStorage.setItem('ms_guest_id', g); return g; })()));
     localStorage.setItem('vote_' + pollId, idx);
     await fbPut(`votes/${pollId}/${voterId}`, idx);
-    showToast("🗳️ Ваш голос сохранён в облаке!");
-    fetch('data.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).then(renderData);
+    showToast("🗳️ Ваш голос учтён!");
+    await loadAllContent();
   }
 
-  // Отправка заявки в Discord + сохранение в Firebase
   document.getElementById('smpForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const status = document.getElementById('statusMessage');
@@ -884,11 +713,7 @@
       }]
     };
     try {
-      const res = await fetch(WH_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      const res = await fetch(WH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error();
       await fbPost('applications', { nick, ds, age, date: new Date().toLocaleString('ru-RU') });
       status.style.color = "#34d399";
@@ -900,6 +725,12 @@
       status.innerText = "❌ Ошибка отправки. Попробуйте позже.";
     }
   });
+
+  // Запуск инициализации при загрузке страницы
+  renderNavbar();
+  loadBanner();
+  loadAllContent();
+  checkOAuth();
 </script>
 </body>
 </html>
