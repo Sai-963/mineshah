@@ -398,11 +398,14 @@
   const EYE_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_SHUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
-  document.getElementById('discordCard').href = INVITE_URL;
+  if (document.getElementById('discordCard')) document.getElementById('discordCard').href = INVITE_URL;
 
   function getJ(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
   function setJ(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   function hashP(s) { return btoa(unescape(encodeURIComponent(s))); }
+
+  // Счётчик визитов
+  localStorage.setItem('ms_visits', (+localStorage.getItem('ms_visits') || 0) + 1);
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -422,10 +425,12 @@
     document.getElementById('overlay').classList.remove('open');
   }
 
-  // Переопределяем закрытие по клику на тёмный фон, чтобы закрывались оба меню
   document.getElementById('overlay').onclick = () => { toggleMenu(false); closeAuthDrawer(); };
 
   function goPage(id, btn) {
+    if ((id === 'stats' || id === 'console') && !isCreator()) {
+      return showToast("⛔ Доступно только создателю!");
+    }
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -434,6 +439,8 @@
       const m = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
       if (m) m.classList.add('active');
     }
+    if (id === 'stats') renderStats();
+    if (id === 'console') renderGenFields();
     toggleMenu(false);
     window.scrollTo(0, 0);
   }
@@ -453,15 +460,23 @@
     })
     .catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
 
-  // --- СИСТЕМА АККАУНТОВ (КАК В ДРЕВО SAI) ---
+  // --- АККАУНТЫ И ПРОВЕРКА СОЗДАТЕЛЯ ---
   function getUser() {
     const id = localStorage.getItem('ms_active_uid');
     return id ? (getJ('ms_accounts', {})[id] || null) : null;
   }
 
+  function isCreator() {
+    const u = getUser();
+    if (!u) return false;
+    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase();
+    return em === CREATOR_EMAIL.toLowerCase();
+  }
+
   function getRank(u) {
     if (!u) return 'Гость';
-    if (u.discordVerifiedEmail && u.discordVerifiedEmail.toLowerCase() === CREATOR_EMAIL.toLowerCase()) return '👑 Создатель MineShah';
+    const em = (u.discordVerifiedEmail || u.email || '').toLowerCase();
+    if (em === CREATOR_EMAIL.toLowerCase()) return '👑 Создатель MineShah';
     return 'Игрок';
   }
 
@@ -469,6 +484,9 @@
     const u = getUser();
     const btn = document.getElementById('authBtn');
     const dsInput = document.getElementById('discordTag');
+    const adminNav = document.getElementById('adminNavGroup');
+    if (adminNav) adminNav.style.display = isCreator() ? 'block' : 'none';
+
     if (u) {
       btn.innerHTML = `<img src="${u.avatar || DEFAULT_AVA}"> <span>${u.username}</span>`;
       btn.onclick = () => openAuthDrawer('profile');
@@ -626,32 +644,128 @@
             Почта: <b style="color:var(--text);">${u.email}</b><br>
             Регистрация: <b style="color:var(--text);">${u.createdAt}</b>
           </div>
-          <button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:0;">📝 Подать заявку на сервер</button>
+          ${isCreator() ? `<button type="button" onclick="goPage('console'); closeAuthDrawer();" class="btn-primary" style="margin-top:0; background:#fbbf24; color:#1c1917;">💻 Открыть консоль</button>` : ''}
+          <button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:8px;">📝 Подать заявку на сервер</button>
           <button type="button" id="logout-btn" style="width:100%; background:#3f1d1d; color:#fca5a5; border:1px solid #7f1d1d; padding:10px; border-radius:8px; margin-top:10px; cursor:pointer; font-weight:600;">Выйти из аккаунта</button>
         </div>`;
       document.getElementById('logout-btn').onclick = () => {
         localStorage.removeItem('ms_active_uid');
-        renderNavbar(); closeAuthDrawer(); showToast('👋 Вы вышли из аккаунта');
+        renderNavbar(); closeAuthDrawer(); goPage('home'); showToast('👋 Вы вышли из аккаунта');
       };
     }
   }
 
+  // --- ОБЪЯВЛЕНИЯ, КОНСОЛЬ И СТАТИСТИКА (ДЛЯ СОЗДАТЕЛЯ) ---
+  function renderBanner() {
+    const box = document.getElementById('globalBanner');
+    if (!box) return;
+    const msg = localStorage.getItem('ms_announce');
+    box.innerHTML = msg
+      ? `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div>${msg}</div>`
+      : '';
+  }
+
+  function logTerm(text, color = '#d4d4d8') {
+    const log = document.getElementById('termLog');
+    if (!log) return;
+    log.innerHTML += `<div style="color:${color}; margin-top:4px;">${text}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function runCmd() {
+    if (!isCreator()) return;
+    const inp = document.getElementById('termInput');
+    const raw = inp.value.trim();
+    if (!raw) return;
+    inp.value = '';
+    logTerm(`> ${raw}`, '#34d399');
+
+    const [cmd, ...args] = raw.split(' ');
+    const argStr = args.join(' ');
+
+    if (cmd === '/help') {
+      logTerm('Команды: /announce [текст] — закрепить объявление | /clear — убрать объявление | /stats — открыть статистику | /cls — очистить экран', '#93c5fd');
+    } else if (cmd === '/announce') {
+      if (!argStr) return logTerm('Ошибка: укажите текст после /announce', '#fca5a5');
+      localStorage.setItem('ms_announce', argStr);
+      renderBanner();
+      logTerm('✅ Объявление опубликовано на главной странице!', '#6ee7b7');
+    } else if (cmd === '/clear') {
+      localStorage.removeItem('ms_announce');
+      renderBanner();
+      logTerm('🗑️ Объявление удалено.', '#fcd34d');
+    } else if (cmd === '/stats') {
+      goPage('stats');
+    } else if (cmd === '/cls') {
+      document.getElementById('termLog').innerHTML = '';
+    } else {
+      logTerm(`Неизвестная команда: ${cmd}. Введите /help`, '#fca5a5');
+    }
+  }
+
+  function renderGenFields() {
+    const type = document.getElementById('genType').value;
+    const box = document.getElementById('genFields');
+    if (type === 'posts') {
+      box.innerHTML = `<label>Тег (например, Обновление):</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
+    } else if (type === 'crafts') {
+      box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов верстака через запятую (пустые оставь пустыми, напр: ,Стекло,,Стекло,Рамка,Стекло,,Стекло,):</label><input id="g_grid"><label>Результат:</label><input id="g_res">`;
+    } else if (type === 'mechanics') {
+      box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
+    } else if (type === 'events') {
+      box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">`;
+    } else if (type === 'polls') {
+      box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты ответа через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">`;
+    }
+  }
+
+  function generateJsonSnippet() {
+    const type = document.getElementById('genType').value;
+    let obj = {};
+    if (type === 'posts') {
+      obj = { tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value };
+    } else if (type === 'crafts') {
+      const arr = (document.getElementById('g_grid').value + ',,,,,,,,').split(',').slice(0, 9).map(s => s.trim());
+      obj = { name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid: arr, result: document.getElementById('g_res').value };
+    } else if (type === 'mechanics') {
+      obj = { title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value };
+    } else if (type === 'events') {
+      obj = { title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value };
+    } else if (type === 'polls') {
+      obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean) };
+    }
+    const out = document.getElementById('genOutput');
+    out.style.display = 'block';
+    out.value = JSON.stringify(obj, null, 2);
+    navigator.clipboard.writeText(out.value);
+    showToast("📋 Объект скопирован! Вставь его в массив \"" + type + "\" в data.json");
+  }
+
+  function renderStats() {
+    const accs = Object.values(getJ('ms_accounts', {}));
+    const apps = getJ('ms_sent_apps', []);
+    const visits = localStorage.getItem('ms_visits') || 1;
+    document.getElementById('statsContent').innerHTML = `
+      <div class="card" style="display:flex; gap:16px; flex-wrap:wrap; justify-content:space-around; text-align:center;">
+        <div><div style="font-size:24px; font-weight:700; color:var(--accent);">${accs.length}</div><small style="color:var(--muted);">Аккаунтов</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${apps.length}</div><small style="color:var(--muted);">Заявок отправлено</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#93c5fd;">${visits}</div><small style="color:var(--muted);">Открытий сайта</small></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">👥 Зарегистрированные пользователи</h3>
+        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
+      </div>`;
+  }
+
   renderNavbar();
+  renderBanner();
   checkOAuth();
 
   // --- ЗАГРУЗКА РАЗДЕЛОВ ИЗ DATA.JSON ---
   function renderData(data) {
     const crafts = data.crafts || [];
     document.getElementById('craftsList').innerHTML = crafts.length
-      ? crafts.map(c => `
-        <div class="card">
-          <strong>${c.name}</strong>
-          <p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
-          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
-            <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div>
-            <div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div>
-          </div>
-        </div>`).join('')
+      ? crafts.map(c => `<div class="card"><strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p><div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;"><div class="grid-3x3">${c.grid.map(s => `<div class="slot">${s}</div>`).join('')}</div><div>➡️ Результат: <b style="color:var(--accent)">${c.result}</b></div></div></div>`).join('')
       : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
 
     const mechanics = data.mechanics || [];
@@ -673,8 +787,7 @@
     document.getElementById('pollsList').innerHTML = polls.length
       ? polls.map(poll => {
           const saved = localStorage.getItem('vote_' + poll.id);
-          return `<div class="card"><b>${poll.question}</b>${poll.options.map((opt, idx) => `
-            <button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">${saved == idx ? '✅ ' : ''}${opt}</button>`).join('')}</div>`;
+          return `<div class="card"><b>${poll.question}</b>${poll.options.map((opt, idx) => `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">${saved == idx ? '✅ ' : ''}${opt}</button>`).join('')}</div>`;
         }).join('')
       : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
   }
@@ -697,13 +810,15 @@
   document.getElementById('smpForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const status = document.getElementById('statusMessage');
+    const nick = document.getElementById('nickname').value;
+    const ds = document.getElementById('discordTag').value;
     const payload = {
       embeds: [{
         title: "📢 Новая заявка на MineShah!",
         color: 3462041,
         fields: [
-          { name: "Ник в Minecraft", value: document.getElementById('nickname').value, inline: true },
-          { name: "Discord", value: document.getElementById('discordTag').value, inline: true },
+          { name: "Ник в Minecraft", value: nick, inline: true },
+          { name: "Discord", value: ds, inline: true },
           { name: "Возраст", value: document.getElementById('age').value, inline: true },
           { name: "О себе и планах", value: document.getElementById('about').value }
         ],
@@ -717,6 +832,9 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error();
+      const apps = getJ('ms_sent_apps', []);
+      apps.push({ nick, ds, date: new Date().toLocaleString('ru-RU') });
+      setJ('ms_sent_apps', apps);
       status.style.color = "#34d399";
       status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
       this.reset();
@@ -727,5 +845,3 @@
     }
   });
 </script>
-</body>
-</html>
