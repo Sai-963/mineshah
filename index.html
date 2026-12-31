@@ -313,6 +313,19 @@
   </div>
 </main>
 
+<div id="regModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:150; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="max-width:380px; width:100%; margin:0; position:relative;">
+    <button onclick="closeRegModal()" style="position:absolute; top:14px; right:14px; background:transparent; border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 9px; cursor:pointer;">✕</button>
+    <h2 style="margin-top:0; font-size:20px;">👤 Профиль игрока</h2>
+    <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Данные сохранятся на этом устройстве и подставятся в заявку.</p>
+    <label>Ник в Minecraft:</label>
+    <input type="text" id="regNick" placeholder="Например: Steve">
+    <label>Ваш Discord:</label>
+    <input type="text" id="regDs" placeholder="Например: username">
+    <button class="btn-primary" onclick="saveProfile()">Сохранить и войти</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 <script>
   const DISCORD_CLIENT_ID = "1588177369708109958";
@@ -365,38 +378,47 @@
     })
     .catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
 
-  // Вход через Discord
+  // Регистрация и профиль игрока (как в Древо Sai)
   function loginDiscord() {
-    const authUrl = DS_API + "/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID
-      + "&redirect_uri=" + encodeURIComponent(REDIRECT_URI)
-      + "&response_type=token&scope=identify";
-    window.location.href = authUrl;
-  }
-
-  async function checkDiscordAuth() {
-    const hash = new URLSearchParams(window.location.hash.slice(1));
-    let token = hash.get('access_token') || localStorage.getItem('ds_token');
-    if (hash.get('access_token')) {
-      localStorage.setItem('ds_token', token);
-      history.replaceState(null, null, window.location.pathname);
+    const saved = JSON.parse(localStorage.getItem('ms_profile') || 'null');
+    if (saved) {
+      if (confirm(`Вы вошли как ${saved.nick}. Выйти из профиля?`)) {
+        localStorage.removeItem('ms_profile');
+        location.reload();
+      }
+      return;
     }
-    if (!token) return;
-
-    try {
-      const res = await fetch(DS_API + "/users/@me", {
-        headers: { Authorization: "Bearer " + token }
-      });
-      if (!res.ok) return localStorage.removeItem('ds_token');
-      const user = await res.json();
-      const btn = document.getElementById('authBtn');
-      const avatar = user.avatar
-        ? "https://discordapp.com" + user.id + "/" + user.avatar + ".png"
-        : "https://discordapp.com";
-      btn.innerHTML = `<img src="${avatar}"> <span>${user.username}</span>`;
-      btn.onclick = () => { localStorage.removeItem('ds_token'); location.reload(); };
-      document.getElementById('discordTag').value = `${user.username} (ID: ${user.id})`;
-    } catch (e) {}
+    document.getElementById('regModal').style.display = 'flex';
   }
+
+  function closeRegModal() {
+    document.getElementById('regModal').style.display = 'none';
+  }
+
+  function saveProfile() {
+    const nick = document.getElementById('regNick').value.trim();
+    const ds = document.getElementById('regDs').value.trim();
+    if (!nick) return showToast("⚠️ Введите ник в Minecraft!");
+    localStorage.setItem('ms_profile', JSON.stringify({ nick, ds }));
+    closeRegModal();
+    applyProfile();
+    showToast("✅ Вы вошли как " + nick);
+  }
+
+  function applyProfile() {
+    const saved = JSON.parse(localStorage.getItem('ms_profile') || 'null');
+    const btn = document.getElementById('authBtn');
+    if (!saved) {
+      btn.innerText = "Войти / Регистрация";
+      return;
+    }
+    btn.style.background = "var(--accent)";
+    btn.style.color = "#052e16";
+    btn.innerHTML = `👤 <span>${saved.nick}</span>`;
+    if (document.getElementById('nickname')) document.getElementById('nickname').value = saved.nick;
+    if (document.getElementById('discordTag') && saved.ds) document.getElementById('discordTag').value = saved.ds;
+  }
+  applyProfile();
   checkDiscordAuth();
 
   // Отрисовка разделов из data.json
