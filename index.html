@@ -313,53 +313,83 @@
   </div>
 </main>
 
-<div id="regModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:150; align-items:center; justify-content:center; padding:16px;">
-  <div class="card" style="max-width:380px; width:100%; margin:0; position:relative;">
-    <button onclick="closeRegModal()" style="position:absolute; top:14px; right:14px; background:transparent; border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 9px; cursor:pointer;">✕</button>
-    <h2 style="margin-top:0; font-size:20px;">👤 Профиль игрока</h2>
-    <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Данные сохранятся на этом устройстве и подставятся в заявку.</p>
-    <label>Ник в Minecraft:</label>
-    <input type="text" id="regNick" placeholder="Например: Steve">
-    <label>Ваш Discord:</label>
-    <input type="text" id="regDs" placeholder="Например: username">
-    <button class="btn-primary" onclick="saveProfile()">Сохранить и войти</button>
+<style>
+  .ms-drawer {
+    position: fixed; top: 0; right: -340px; width: 320px; max-width: 90vw; height: 100%;
+    background: var(--sidebar); border-left: 1px solid var(--border);
+    z-index: 110; transition: 0.25s ease; padding: 18px; overflow-y: auto;
+  }
+  .ms-drawer.open { right: 0; }
+  .pass-wrap { position: relative; display: flex; align-items: center; }
+  .pass-wrap input { padding-right: 38px; }
+  .eye-btn {
+    position: absolute; right: 8px; background: transparent; border: none;
+    color: var(--muted); cursor: pointer; display: flex; padding: 4px;
+  }
+  .btn-discord {
+    width: 100%; background: var(--discord); color: #fff; border: none;
+    padding: 11px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px;
+  }
+</style>
+
+<div id="ms-drawer" class="ms-drawer">
+  <div class="drawer-head">
+    <strong id="ms-drawer-title" style="font-size:16px;">🔐 Аккаунт</strong>
+    <button class="close-btn" onclick="closeAuthDrawer()">✕</button>
   </div>
+  <div id="ms-drawer-body"></div>
 </div>
 
 <div id="toast"></div>
 <script>
-  const DISCORD_CLIENT_ID = "1588177369708109958";
-  const REDIRECT_URI = window.location.origin + window.location.pathname;
-  const DS_API = "https://discord.com";
-  const WH_URL = DS_API + "/webhooks/1512757947233599589/VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
+  const CLIENT_ID = "1588177369708109958";
+  const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
+  const SITE_URL = "https://" + "sai-963.github.io" + "/mineshah/";
+  const DEFAULT_AVA = "https://" + "discordapp.com" + "/embed/avatars/0.png";
+  const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
   const INVITE_URL = "https://discord.gg" + "xcbxRdppr";
 
+  const EYE_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_SHUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
   document.getElementById('discordCard').href = INVITE_URL;
+
+  function getJ(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
+  function setJ(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  function hashP(s) { return btoa(unescape(encodeURIComponent(s))); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    clearTimeout(window._msT);
+    window._msT = setTimeout(() => t.style.display = 'none', 3000);
+  }
 
   function toggleMenu(open) {
     document.getElementById('drawer').classList.toggle('open', open);
     document.getElementById('overlay').classList.toggle('open', open);
   }
 
+  function closeAuthDrawer() {
+    document.getElementById('ms-drawer').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  // Переопределяем закрытие по клику на тёмный фон, чтобы закрывались оба меню
+  document.getElementById('overlay').onclick = () => { toggleMenu(false); closeAuthDrawer(); };
+
   function goPage(id, btn) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    if (btn) {
-      btn.classList.add('active');
-    } else {
-      const match = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
-      if (match) match.classList.add('active');
+    if (btn) btn.classList.add('active');
+    else {
+      const m = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
+      if (m) m.classList.add('active');
     }
     toggleMenu(false);
     window.scrollTo(0, 0);
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2500);
   }
 
   function copyIP() {
@@ -371,57 +401,199 @@
   fetch("https://mcsrvstat.us")
     .then(r => r.json())
     .then(d => {
-      const el = document.getElementById('onlineStatus');
-      el.innerText = d.online
+      document.getElementById('onlineStatus').innerText = d.online
         ? `🟢 Сервер онлайн: ${d.players.online} / ${d.players.max} игроков`
         : "🔴 Сервер сейчас оффлайн";
     })
     .catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
 
-  // Регистрация и профиль игрока (как в Древо Sai)
-  function loginDiscord() {
-    const saved = JSON.parse(localStorage.getItem('ms_profile') || 'null');
-    if (saved) {
-      if (confirm(`Вы вошли как ${saved.nick}. Выйти из профиля?`)) {
-        localStorage.removeItem('ms_profile');
-        location.reload();
-      }
-      return;
-    }
-    document.getElementById('regModal').style.display = 'flex';
+  // --- СИСТЕМА АККАУНТОВ (КАК В ДРЕВО SAI) ---
+  function getUser() {
+    const id = localStorage.getItem('ms_active_uid');
+    return id ? (getJ('ms_accounts', {})[id] || null) : null;
   }
 
-  function closeRegModal() {
-    document.getElementById('regModal').style.display = 'none';
+  function getRank(u) {
+    if (!u) return 'Гость';
+    if (u.discordVerifiedEmail && u.discordVerifiedEmail.toLowerCase() === CREATOR_EMAIL.toLowerCase()) return '👑 Создатель MineShah';
+    return 'Игрок';
   }
 
-  function saveProfile() {
-    const nick = document.getElementById('regNick').value.trim();
-    const ds = document.getElementById('regDs').value.trim();
-    if (!nick) return showToast("⚠️ Введите ник в Minecraft!");
-    localStorage.setItem('ms_profile', JSON.stringify({ nick, ds }));
-    closeRegModal();
-    applyProfile();
-    showToast("✅ Вы вошли как " + nick);
-  }
-
-  function applyProfile() {
-    const saved = JSON.parse(localStorage.getItem('ms_profile') || 'null');
+  function renderNavbar() {
+    const u = getUser();
     const btn = document.getElementById('authBtn');
-    if (!saved) {
-      btn.innerText = "Войти / Регистрация";
-      return;
+    const dsInput = document.getElementById('discordTag');
+    if (u) {
+      btn.innerHTML = `<img src="${u.avatar || DEFAULT_AVA}"> <span>${u.username}</span>`;
+      btn.onclick = () => openAuthDrawer('profile');
+      if (dsInput) dsInput.value = `@${u.tag} (ID: ${u.id})`;
+    } else {
+      btn.innerHTML = '🔐 Вход / Регистрация';
+      btn.onclick = () => openAuthDrawer('auth');
     }
-    btn.style.background = "var(--accent)";
-    btn.style.color = "#052e16";
-    btn.innerHTML = `👤 <span>${saved.nick}</span>`;
-    if (document.getElementById('nickname')) document.getElementById('nickname').value = saved.nick;
-    if (document.getElementById('discordTag') && saved.ds) document.getElementById('discordTag').value = saved.ds;
   }
-  applyProfile();
-  checkDiscordAuth();
 
-  // Отрисовка разделов из data.json
+  function loginDiscord() { openAuthDrawer('auth'); }
+
+  function startDiscordOAuth() {
+    const url = "https://" + "discord.com" + "/oauth2/authorize?client_id=" + CLIENT_ID +
+      "&redirect_uri=" + encodeURIComponent(SITE_URL) + "&response_type=token&scope=identify%20email";
+    window.location.href = url;
+  }
+
+  function checkOAuth() {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const token = new URLSearchParams(hash).get('access_token');
+    if (!token) return;
+    history.replaceState(null, null, window.location.pathname);
+
+    fetch("https://" + "discord.com" + "/api/users/@me", { headers: { authorization: "Bearer " + token } })
+      .then(r => r.json())
+      .then(du => {
+        if (!du.id) return;
+        const ava = du.avatar ? ("https://" + "discordapp.com" + "/avatars/" + du.id + "/" + du.avatar + ".png") : DEFAULT_AVA;
+        const pending = {
+          id: du.id, username: du.global_name || du.username, tag: du.username,
+          email: du.email || '', verified: !!du.verified, avatar: ava
+        };
+        const accs = getJ('ms_accounts', {});
+        if (accs[du.id]) {
+          accs[du.id].avatar = ava;
+          accs[du.id].username = pending.username;
+          if (pending.verified && pending.email) accs[du.id].discordVerifiedEmail = pending.email;
+          setJ('ms_accounts', accs);
+          localStorage.setItem('ms_active_uid', du.id);
+          renderNavbar();
+          showToast("✅ Вход выполнен: " + pending.username);
+        } else {
+          sessionStorage.setItem('ms_pending_dc', JSON.stringify(pending));
+          openAuthDrawer('register');
+        }
+      });
+  }
+
+  function bindEyes(root) {
+    root.querySelectorAll('.eye-btn').forEach(btn => {
+      btn.onclick = () => {
+        const inp = btn.parentElement.querySelector('input');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_SHUT : EYE_OPEN;
+      };
+    });
+  }
+
+  function passField(id, ph) {
+    return `<div class="pass-wrap" style="margin-top:8px;"><input id="${id}" type="password" placeholder="${ph}"><button type="button" class="eye-btn">${EYE_OPEN}</button></div>`;
+  }
+
+  function openAuthDrawer(mode) {
+    toggleMenu(false);
+    document.getElementById('ms-drawer').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+    const title = document.getElementById('ms-drawer-title');
+    const body = document.getElementById('ms-drawer-body');
+
+    if (mode === 'auth') {
+      title.textContent = '🔐 Вход и регистрация';
+      body.innerHTML = `
+        <div class="card">
+          <strong style="display:block; margin-bottom:8px;">Войти в аккаунт:</strong>
+          <input id="lg-login" placeholder="Ник, тег или почта...">
+          ${passField('lg-pass', 'Пароль...')}
+          <button type="button" id="lg-submit" class="btn-primary">Войти</button>
+        </div>
+        <div class="card">
+          <strong style="display:block; margin-bottom:6px;">Новый аккаунт (через Discord):</strong>
+          <p style="color:var(--muted); font-size:12px; margin:0 0 8px;">Подтянем ник, аватарку и почту из Discord, затем вы зададите пароль.</p>
+          <button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button>
+        </div>`;
+      bindEyes(body);
+      document.getElementById('dc-reg-btn').onclick = startDiscordOAuth;
+      document.getElementById('lg-submit').onclick = () => {
+        const q = document.getElementById('lg-login').value.trim().toLowerCase();
+        const p = document.getElementById('lg-pass').value;
+        const found = Object.values(getJ('ms_accounts', {})).find(a =>
+          a.username.toLowerCase() === q || a.tag.toLowerCase() === q || (a.email && a.email.toLowerCase() === q)
+        );
+        if (!found || found.passwordHash !== hashP(p)) return showToast('❌ Неверный логин или пароль');
+        localStorage.setItem('ms_active_uid', found.id);
+        renderNavbar(); closeAuthDrawer(); showToast('✅ Добро пожаловать, ' + found.username + '!');
+      };
+    }
+
+    if (mode === 'register') {
+      const pd = JSON.parse(sessionStorage.getItem('ms_pending_dc') || 'null');
+      if (!pd) return openAuthDrawer('auth');
+      title.textContent = '📝 Завершение регистрации';
+      body.innerHTML = `
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <img src="${pd.avatar}" style="width:46px; height:46px; border-radius:50%;">
+            <div><strong>${pd.username}</strong><div style="font-size:12px; color:var(--muted);">@${pd.tag}</div></div>
+          </div>
+          <input id="rg-email" value="${pd.email || ''}" ${pd.verified && pd.email ? 'readonly' : ''} placeholder="Ваша почта...">
+          ${passField('rg-p1', 'Придумайте пароль (от 4 символов)...')}
+          ${passField('rg-p2', 'Повторите пароль...')}
+          <button type="button" id="rg-save" class="btn-primary">Создать аккаунт</button>
+        </div>`;
+      bindEyes(body);
+      document.getElementById('rg-save').onclick = () => {
+        const em = document.getElementById('rg-email').value.trim();
+        const p1 = document.getElementById('rg-p1').value;
+        const p2 = document.getElementById('rg-p2').value;
+        if (!em || !em.includes('@')) return showToast('⚠️ Укажите корректную почту');
+        if (p1.length < 4) return showToast('⚠️ Пароль минимум 4 символа');
+        if (p1 !== p2) return showToast('⚠️ Пароли не совпадают');
+        if (em.toLowerCase() === CREATOR_EMAIL.toLowerCase() && !pd.verified) {
+          return showToast('❌ Почта Создателя должна быть подтверждена в Discord!');
+        }
+        const accs = getJ('ms_accounts', {});
+        accs[pd.id] = {
+          id: pd.id, username: pd.username, tag: pd.tag, avatar: pd.avatar,
+          email: em, discordVerifiedEmail: (pd.verified ? pd.email : ''),
+          passwordHash: hashP(p1), createdAt: new Date().toLocaleDateString('ru-RU')
+        };
+        setJ('ms_accounts', accs);
+        sessionStorage.removeItem('ms_pending_dc');
+        localStorage.setItem('ms_active_uid', pd.id);
+        renderNavbar(); closeAuthDrawer(); showToast('🎉 Аккаунт зарегистрирован!');
+      };
+    }
+
+    if (mode === 'profile') {
+      const u = getUser();
+      if (!u) return openAuthDrawer('auth');
+      title.textContent = '👤 Профиль игрока';
+      body.innerHTML = `
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <img src="${u.avatar || DEFAULT_AVA}" style="width:52px; height:52px; border-radius:50%;">
+            <div>
+              <strong style="font-size:16px;">${u.username}</strong>
+              <div style="font-size:12px; color:var(--accent); font-weight:600;">${getRank(u)}</div>
+              <div style="font-size:12px; color:var(--muted);">@${u.tag}</div>
+            </div>
+          </div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+            Почта: <b style="color:var(--text);">${u.email}</b><br>
+            Регистрация: <b style="color:var(--text);">${u.createdAt}</b>
+          </div>
+          <button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:0;">📝 Подать заявку на сервер</button>
+          <button type="button" id="logout-btn" style="width:100%; background:#3f1d1d; color:#fca5a5; border:1px solid #7f1d1d; padding:10px; border-radius:8px; margin-top:10px; cursor:pointer; font-weight:600;">Выйти из аккаунта</button>
+        </div>`;
+      document.getElementById('logout-btn').onclick = () => {
+        localStorage.removeItem('ms_active_uid');
+        renderNavbar(); closeAuthDrawer(); showToast('👋 Вы вышли из аккаунта');
+      };
+    }
+  }
+
+  renderNavbar();
+  checkOAuth();
+
+  // --- ЗАГРУЗКА РАЗДЕЛОВ ИЗ DATA.JSON ---
   function renderData(data) {
     const crafts = data.crafts || [];
     document.getElementById('craftsList').innerHTML = crafts.length
@@ -438,43 +610,25 @@
 
     const mechanics = data.mechanics || [];
     document.getElementById('mechanicsList').innerHTML = mechanics.length
-      ? mechanics.map(m => `
-        <div class="card">
-          <b style="color:var(--accent); font-size:16px;">${m.title}</b>
-          <p style="margin:6px 0 0;">${m.desc}</p>
-        </div>`).join('')
+      ? mechanics.map(m => `<div class="card"><b style="color:var(--accent); font-size:16px;">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p></div>`).join('')
       : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
 
     const posts = data.posts || [];
     document.getElementById('postsList').innerHTML = posts.length
-      ? posts.map(p => `
-        <div class="card">
-          <small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small>
-          <h3 style="margin:6px 0;">${p.title}</h3>
-          <p style="margin:0;">${p.text}</p>
-        </div>`).join('')
+      ? posts.map(p => `<div class="card"><small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p></div>`).join('')
       : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
 
     const events = data.events || [];
     document.getElementById('eventsList').innerHTML = events.length
-      ? events.map(e => `
-        <div class="card">
-          <b style="color:#fcd34d; font-size:16px;">${e.title}</b>
-          <p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>
-        </div>`).join('')
+      ? events.map(e => `<div class="card"><b style="color:#fcd34d; font-size:16px;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p></div>`).join('')
       : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
     const polls = data.polls || [];
     document.getElementById('pollsList').innerHTML = polls.length
       ? polls.map(poll => {
           const saved = localStorage.getItem('vote_' + poll.id);
-          return `<div class="card">
-            <b>${poll.question}</b>
-            ${poll.options.map((opt, idx) => `
-              <button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">
-                ${saved == idx ? '✅ ' : ''}${opt}
-              </button>`).join('')}
-          </div>`;
+          return `<div class="card"><b>${poll.question}</b>${poll.options.map((opt, idx) => `
+            <button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx}, this)">${saved == idx ? '✅ ' : ''}${opt}</button>`).join('')}</div>`;
         }).join('')
       : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
   }
