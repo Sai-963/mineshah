@@ -197,6 +197,26 @@
     position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #052e16;
     padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 200;
   }
+  /* Кнопка загрузки фото (камера) */
+  .cam-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: #232e2e; border: 1px dashed var(--accent); color: var(--accent);
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s;
+  }
+  .cam-btn:hover { background: rgba(52, 211, 153, 0.15); }
+  .mini-slot-box { background: rgba(0,0,0,0.25); border: 1px solid var(--border); padding: 8px; border-radius: 8px; }
+
+  /* Всплывающая подсказка у курсора в стиле Minecraft */
+  #mcTooltip {
+    position: fixed; z-index: 999; pointer-events: none; display: none;
+    background: rgba(16, 0, 16, 0.94);
+    border: 2px solid #5000ff;
+    box-shadow: 0 0 0 2px #100010, 0 6px 18px rgba(0,0,0,0.75);
+    border-radius: 4px; padding: 8px 12px; max-width: 240px;
+    color: #fff; font-size: 13px; line-height: 1.4;
+  }
+  #mcTooltip .tt-name { color: #55ffff; font-weight: 700; margin-bottom: 3px; }
+  #mcTooltip .tt-desc { color: #aaaaaa; font-size: 12px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
@@ -257,9 +277,8 @@
     </div>
 
     <div class="callout callout-ok">
-      <div class="callout-title">✅ Статус и адрес подключения</div>
-      <div id="onlineStatus">Проверка онлайна...</div>
-      <div style="margin-top:10px;">
+      <div class="callout-title">✅ Адрес подключения к серверу</div>
+      <div style="margin-top:8px;">
         <span class="ip-box" onclick="copyIP()">📋 5.231.254.202:25753</span>
       </div>
     </div>
@@ -405,6 +424,11 @@
     </div>
   </div>
 </div>
+
+<div id="mcTooltip"><div class="tt-name"></div><div class="tt-desc"></div></div>
+<input type="file" id="hiddenFileInput" accept="image/*" style="display:none;">
+<div id="toast"></div>
+
 <script>
   // =========================================================================
   // 1. НАСТРОЙКИ, FIREBASE И СОЦСЕТИ
@@ -457,9 +481,6 @@
     toggleMenu(false); window.scrollTo(0, 0);
   }
 
-  fetch("https://mcsrvstat.us").then(r => r.json()).then(d => {
-    document.getElementById('onlineStatus').innerText = d.online ? `🟢 Онлайн: ${d.players.online} / ${d.players.max} игроков` : "🔴 Сервер сейчас оффлайн";
-  }).catch(() => document.getElementById('onlineStatus').innerText = "⚪ Не удалось проверить онлайн");
   // =========================================================================
   // 2. ПРАВИЛА СЕРВЕРА, АККАУНТЫ И ОТПРАВКА ЗАЯВКИ
   // =========================================================================
@@ -592,53 +613,88 @@
   // =========================================================================
   // 3. АДМИН-ПАНЕЛЬ, КОНСОЛЬ, РАСШИРЕННАЯ СТАТИСТИКА И ПЛАВАЮЩАЯ ГАЛЕРЕЯ
   // =========================================================================
-  function switchAdminTab(tab, btn) {
-    ['pub', 'cmd', 'stat'].forEach(t => document.getElementById('adm-' + t).style.display = (t === tab ? 'block' : 'none'));
-    btn.parentElement.querySelectorAll('button').forEach(b => {
-      b.style.background = (b === btn) ? 'var(--accent)' : '#27272a';
-      b.style.color = (b === btn) ? '#052e16' : '#fff';
+  const CAM_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+  // Сжатие выбранной картинки для быстрой загрузки в Firebase
+  function pickImageFile(maxSize, callback) {
+    const inp = document.getElementById('hiddenFileInput');
+    inp.value = '';
+    inp.onchange = () => {
+      const file = inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+            else { w = Math.round(w * maxSize / h); h = maxSize; }
+          }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    inp.click();
+  }
+
+  function uploadToInput(targetId, maxSize, previewId) {
+    pickImageFile(maxSize, dataUrl => {
+      document.getElementById(targetId).value = dataUrl;
+      if (previewId) {
+        const prev = document.getElementById(previewId);
+        prev.src = dataUrl; prev.style.display = 'inline-block';
+      }
+      showToast("📷 Фото прикреплено!");
     });
-    if (tab === 'stat') renderStats();
-  }
-
-  async function loadBanner() {
-    const box = document.getElementById('globalBanner');
-    if (!box) return;
-    const msg = await fbGet('announce');
-    box.innerHTML = msg ? `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div>${msg}</div>` : '';
-  }
-
-  function logTerm(text, color = '#d4d4d8') {
-    const log = document.getElementById('termLog');
-    if (!log) return;
-    log.innerHTML += `<div style="color:${color}; margin-top:4px;">${text}</div>`;
-    log.scrollTop = log.scrollHeight;
-  }
-
-  async function runCmd() {
-    if (!isCreator()) return;
-    const inp = document.getElementById('termInput'), raw = inp.value.trim();
-    if (!raw) return;
-    inp.value = ''; logTerm(`> ${raw}`, '#34d399');
-    const [cmd, ...args] = raw.split(' '), argStr = args.join(' ');
-    if (cmd === '/help') logTerm('Команды: /announce [текст] | /clear | /cls', '#93c5fd');
-    else if (cmd === '/announce') {
-      if (!argStr) return logTerm('Укажите текст после /announce', '#fca5a5');
-      await fbPut('announce', argStr); await loadBanner(); logTerm('✅ Опубликовано!', '#6ee7b7');
-    } else if (cmd === '/clear') {
-      await fbPut('announce', null); await loadBanner(); logTerm('🗑️ Удалено.', '#fcd34d');
-    } else if (cmd === '/cls') document.getElementById('termLog').innerHTML = '';
-    else logTerm(`Неизвестная команда: ${cmd}`, '#fca5a5');
   }
 
   function renderGenFields() {
     const type = document.getElementById('genType').value, box = document.getElementById('genFields');
-    if (type === 'posts') box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
-    else if (type === 'crafts') box.innerHTML = `<label>Название предмета:</label><input id="g_name"><label>Описание:</label><input id="g_desc"><label>9 слотов через запятую (текст или путь к .jpg, напр: ,img/glass.jpg,,img/glass.jpg,Рамка,img/glass.jpg,,img/glass.jpg,):</label><input id="g_grid"><label>Результат (текст или путь к .jpg):</label><input id="g_res" placeholder="img/frame.jpg">`;
-    else if (type === 'mechanics') box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
-    else if (type === 'events') box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">`;
-    else if (type === 'polls') box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">`;
-    else if (type === 'shots') box.innerHTML = `<label>Путь или ссылка на картинку (.jpg):</label><input id="g_url" placeholder="img/spawn.jpg"><label>Подпись:</label><input id="g_cap" placeholder="Спавн сервера">`;
+    if (type === 'posts') {
+      box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>`;
+    } else if (type === 'crafts') {
+      let slotsHtml = '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px;">';
+      for (let i = 0; i < 9; i++) {
+        slotsHtml += `<div class="mini-slot-box">
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Слот ${i + 1}</div>
+          <input id="gs_img_${i}" placeholder="Текст или фото" style="font-size:12px; padding:6px;">
+          <button type="button" class="cam-btn" style="width:100%; margin-top:4px; padding:5px; font-size:11px;" onclick="uploadToInput('gs_img_${i}', 96)">${CAM_SVG} Фото</button>
+          <input id="gs_name_${i}" placeholder="Название" style="font-size:11px; padding:5px; margin-top:4px;">
+          <input id="gs_desc_${i}" placeholder="Описание" style="font-size:11px; padding:5px; margin-top:4px;">
+        </div>`;
+      }
+      slotsHtml += '</div>';
+      box.innerHTML = `<label>Название крафта:</label><input id="g_name"><label>Общее описание:</label><input id="g_desc"><label>Сетка верстака 3×3 (укажи фото/текст, название и описание предмета при наведении):</label>${slotsHtml}
+        <div class="mini-slot-box" style="margin-top:10px; border-color:var(--accent);">
+          <b style="color:var(--accent); font-size:13px;">➡️ Результат крафта:</b>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <input id="g_res" placeholder="Текст или ссылка на фото">
+            <button type="button" class="cam-btn" style="white-space:nowrap;" onclick="uploadToInput('g_res', 96)">${CAM_SVG} Загрузить</button>
+          </div>
+          <input id="g_res_name" placeholder="Название итогового предмета" style="margin-top:6px;">
+          <input id="g_res_desc" placeholder="Описание итогового предмета (появится при наведении)" style="margin-top:6px;">
+        </div>`;
+    } else if (type === 'mechanics') {
+      box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>`;
+    } else if (type === 'events') {
+      box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">`;
+    } else if (type === 'polls') {
+      box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">`;
+    } else if (type === 'shots') {
+      box.innerHTML = `<label>Скриншот (загрузи с устройства или вставь ссылку):</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="g_url" placeholder="Нажми кнопку камеры справа ➔">
+          <button type="button" class="cam-btn" style="white-space:nowrap;" onclick="uploadToInput('g_url', 900, 'shotPreview')">${CAM_SVG} Выбрать фото</button>
+        </div>
+        <img id="shotPreview" style="display:none; max-height:110px; border-radius:8px; margin-top:8px; border:1px solid var(--border);">
+        <label>Подпись к скриншоту:</label><input id="g_cap" placeholder="Спавн сервера">`;
+    }
   }
 
   async function publishToFirebase() {
@@ -647,163 +703,61 @@
     let obj = { id };
     if (type === 'posts') { obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value }; if (!obj.title) return showToast("⚠️ Введите заголовок!"); }
     else if (type === 'crafts') {
-      const arr = (document.getElementById('g_grid').value + ',,,,,,,,').split(',').slice(0, 9).map(s => s.trim());
-      obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid: arr, result: document.getElementById('g_res').value.trim() };
+      const grid = [];
+      for (let i = 0; i < 9; i++) {
+        grid.push({
+          val: document.getElementById('gs_img_' + i).value.trim(),
+          name: document.getElementById('gs_name_' + i).value.trim(),
+          desc: document.getElementById('gs_desc_' + i).value.trim()
+        });
+      }
+      obj = {
+        id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid,
+        result: {
+          val: document.getElementById('g_res').value.trim(),
+          name: document.getElementById('g_res_name').value.trim(),
+          desc: document.getElementById('g_res_desc').value.trim()
+        }
+      };
       if (!obj.name) return showToast("⚠️ Введите название!");
     } else if (type === 'mechanics') { obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value }; if (!obj.title) return showToast("⚠️ Введите название!"); }
     else if (type === 'events') { obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value }; if (!obj.title) return showToast("⚠️ Введите название!"); }
     else if (type === 'polls') { obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean) }; if (!obj.question || obj.options.length < 2) return showToast("⚠️ Минимум 2 варианта!"); }
-    else if (type === 'shots') { obj = { id, url: document.getElementById('g_url').value.trim(), cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Укажите путь к картинке!"); }
+    else if (type === 'shots') { obj = { id, url: document.getElementById('g_url').value.trim(), cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Выберите фото!"); }
 
     await fbPut(`content/${type}/${obj.id}`, obj);
     renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано!");
   }
 
-  async function deleteContentItem(type, id) {
-    if (!isCreator() || !confirm("Удалить эту запись?")) return;
-    await fbDel(`content/${type}/${id}`); await loadAllContent(); showToast("🗑️ Удалено");
+  // Подсказка у курсора для предметов крафта
+  const isImg = s => s && (s.startsWith('data:image') || /\.(jpg|jpeg|png|webp|gif)$/i.test(s) || s.startsWith('http') || s.startsWith('img/'));
+  function renderSlot(item) {
+    const obj = (typeof item === 'string') ? { val: item, name: '', desc: '' } : (item || {});
+    if (!obj.val) return '';
+    const inner = isImg(obj.val) ? `<img src="${obj.val}" alt="">` : obj.val;
+    const n = (obj.name || (!isImg(obj.val) ? obj.val : '')).replace(/"/g, '&quot;');
+    const d = (obj.desc || '').replace(/"/g, '&quot;');
+    return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;" data-tt-name="${n}" data-tt-desc="${d}" onmouseenter="showMcTip(event,this)" onmousemove="moveMcTip(event)" onmouseleave="hideMcTip()" onclick="showMcTip(event,this)">${inner}</div>`;
   }
 
-  async function renderStats() {
-    const box = document.getElementById('statsContent');
-    if (!box) return;
-    box.innerHTML = '<div class="empty-state">Загрузка аналитики...</div>';
-    const [users, apps, visits, pres, content, votes] = await Promise.all([
-      fbGet('users'), fbGet('applications'), fbGet('stats/visits'), fbGet('presence'), fbGet('content'), fbGet('votes')
-    ]);
-    const accs = Object.values(users || {}), appList = Object.values(apps || {});
-    const now = Date.now(), activeNow = Object.values(pres || {}).filter(p => now - p.ts < 65000);
-    const pollsList = Object.values((content && content.polls) || {});
-
-    box.innerHTML = `
-      <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:12px; text-align:center;">
-        <div><div style="font-size:24px; font-weight:700; color:#34d399;">${activeNow.length}</div><small style="color:var(--muted);">🟢 Онлайн на сайте</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#60a5fa;">${accs.length}</div><small style="color:var(--muted);">👥 Аккаунтов</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${appList.length}</div><small style="color:var(--muted);">📝 Заявок</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#c084fc;">${visits || 1}</div><small style="color:var(--muted);">👁️ Всего визитов</small></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;">🟢 Кто сейчас на сайте (${activeNow.length})</h3>
-        <div style="font-size:13px; color:var(--muted);">${activeNow.length ? activeNow.map(p => `<span style="display:inline-block; background:#161618; border:1px solid var(--border); padding:4px 10px; border-radius:20px; margin:3px; color:var(--text);">● ${p.name}</span>`).join('') : 'Никого'}</div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;">📊 Итоги последних опросов</h3>
-        ${pollsList.length ? pollsList.map(pl => {
-          const pv = (votes && votes[pl.id]) || {}, total = Object.keys(pv).length;
-          return `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);"><b>${pl.question}</b> <small style="color:var(--muted);">(Голосов: ${total})</small>${pl.options.map((o, i) => {
-            const c = Object.values(pv).filter(v => v === i).length, pct = total ? Math.round((c / total) * 100) : 0;
-            return `<div style="font-size:13px; margin-top:4px;">${o}: <b>${c}</b> (${pct}%)</div>`;
-          }).join('')}</div>`;
-        }).join('') : '<div class="empty-state">Опросов пока нет.</div>'}
-      </div>
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">👥 Зарегистрированные игроки</h3>
-          <button onclick="downloadBackup()" style="background:#27272a; color:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">💾 Скачать .json</button>
-        </div>
-        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
-      </div>`;
+  function showMcTip(e, el) {
+    const name = el.getAttribute('data-tt-name'), desc = el.getAttribute('data-tt-desc');
+    if (!name && !desc) return;
+    const tip = document.getElementById('mcTooltip');
+    tip.querySelector('.tt-name').textContent = name;
+    tip.querySelector('.tt-desc').textContent = desc;
+    tip.style.display = 'block';
+    moveMcTip(e);
   }
-
-  async function downloadBackup() {
-    const blob = new Blob([JSON.stringify(await fbGet('') || {}, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mineshah_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  function moveMcTip(e) {
+    const tip = document.getElementById('mcTooltip');
+    if (tip.style.display !== 'block') return;
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
+    const y = Math.min(window.innerHeight - tip.offsetHeight - 12, e.clientY + 14);
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
   }
-
-  const isImg = s => /\.(jpg|jpeg|png|webp|gif)$/i.test(s) || s.startsWith('http') || s.startsWith('img/');
-  const renderSlot = s => !s ? '' : (isImg(s) ? `<img src="${s}" alt="">` : s);
-
-  async function loadAllContent() {
-    const content = await fbGet('content') || {}, admin = isCreator();
-    const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="deleteContentItem('${type}', '${id}')">🗑</button>` : '';
-
-    const crafts = Object.values(content.crafts || {});
-    document.getElementById('craftsList').innerHTML = crafts.length ? crafts.map(c => `
-      <div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
-        <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
-          <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${renderSlot(s)}</div>`).join('')}</div>
-          <div style="font-size:20px; color:var(--accent);">➔</div>
-          <div class="res-slot">${renderSlot(c.result)}</div>
-        </div>
-      </div>`).join('') : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
-
-    const mechanics = Object.values(content.mechanics || {});
-    document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent);">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p></div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
-
-    const posts = Object.values(content.posts || {}).reverse();
-    document.getElementById('postsList').innerHTML = posts.length ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p></div>`).join('') : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
-
-    const events = Object.values(content.events || {});
-    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p></div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
-
-    const polls = Object.values(content.polls || {}), cloudVotes = await fbGet('votes') || {};
-    document.getElementById('pollsList').innerHTML = polls.length ? polls.map(poll => {
-      const saved = localStorage.getItem('vote_' + poll.id), pVotes = cloudVotes[poll.id] || {};
-      return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${poll.options.map((opt, idx) => {
-        const cnt = Object.values(pVotes).filter(v => v === idx).length;
-        return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
-      }).join('')}</div>`;
-    }).join('') : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
-
-    const shots = Object.values(content.shots || {});
-    if (!shots.length) {
-      document.getElementById('shotsList').innerHTML = `<div class="empty-state">Сейчас скриншотов нет.</div>`;
-    } else {
-      const c1 = shots.filter((_, i) => i % 2 === 0), c2 = shots.filter((_, i) => i % 2 === 1);
-      const col2 = c2.length ? c2 : c1;
-      const makeCol = arr => [...arr, ...arr].map(s => `<div class="shot-card" style="position:relative;">${delBtn('shots', s.id)}<img src="${s.url}" alt=""><div class="shot-cap">${s.cap || 'MineShah'}</div></div>`).join('');
-      document.getElementById('shotsList').innerHTML = `<div class="gallery-wrap"><div class="gallery-col col-up">${makeCol(c1)}</div><div class="gallery-col col-down">${makeCol(col2)}</div></div>`;
-    }
-  }
-
-  async function vote(pollId, idx) {
-    const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
-    localStorage.setItem('vote_' + pollId, idx);
-    await fbPut(`votes/${pollId}/${vid}`, idx);
-    showToast("🗳️ Ваш голос учтён!"); await loadAllContent();
-  }
-
-  // =========================================================================
-  // 4. СГЛАЖЕННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ И ГЛАЗИКИ ПАРОЛЯ
-  // =========================================================================
-  const EYE_O = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const EYE_C = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-
-  document.querySelectorAll('.eye-btn').forEach(btn => {
-    btn.innerHTML = EYE_O;
-    btn.onclick = function() {
-      const inp = btn.parentElement.querySelector('input');
-      if (!inp) return;
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      btn.innerHTML = show ? EYE_C : EYE_O;
-    };
-  });
-
-  const ICONS = {
-    'ℹ️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
-    '📜': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
-    '📝': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-    '田': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>',
-    '⚙️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    '📰': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
-    '🎉': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    '📊': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/></svg>',
-    '🖼️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
-    '👑': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
-    '💬': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
-    '✈️': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
-    '🎵': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-    '⚔️': '<svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>'
-  };
-
-  document.querySelectorAll('.nav-item, .link-card span:first-child, .brand, .soc-btn').forEach(el => {
-    let h = el.innerHTML;
-    for (const [emo, svg] of Object.entries(ICONS)) if (h.includes(emo)) h = h.replace(emo, svg);
-    el.innerHTML = h;
-  });
-
-  renderNavbar(); sendHeartbeat(); setInterval(sendHeartbeat, 25000); loadBanner(); loadAllContent(); checkOAuth();
+  function hideMcTip() { document.getElementById('mcTooltip').style.display = 'none'; }
 </script>
 </body>
 </html>
