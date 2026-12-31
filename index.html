@@ -480,11 +480,23 @@
 
     if (mode === 'auth') {
       title.textContent = '🔐 Вход и регистрация';
-      body.innerHTML = `<div class="card"><strong style="display:block;margin-bottom:8px;">Войти в аккаунт:</strong><input id="lg-login" placeholder="Ник, тег или почта...">${passField('lg-pass', 'Пароль...')}<button type="button" id="lg-submit" class="btn-primary">Войти</button></div><div class="card"><strong style="display:block;margin-bottom:6px;">Новый аккаунт (через Discord):</strong><p style="color:var(--muted);font-size:12px;margin:0 0 8px;">Подтянем ник, аватарку и почту из Discord, затем вы зададите пароль.</p><button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button></div>`;
+      body.innerHTML =
+        '<div class="card">' +
+          '<strong style="display:block; margin-bottom:8px;">Войти в аккаунт:</strong>' +
+          '<input id="lg-login" placeholder="Ник, тег или почта...">' +
+          passField('lg-pass', 'Пароль...') +
+          '<button type="button" id="lg-submit" class="btn-primary">Войти</button>' +
+        '</div>' +
+        '<div class="card">' +
+          '<strong style="display:block; margin-bottom:6px;">Новый аккаунт (через Discord):</strong>' +
+          '<p style="color:var(--muted); font-size:12px; margin:0 0 8px;">Подтянем ник, аватарку и почту из Discord, затем вы зададите пароль.</p>' +
+          '<button type="button" id="dc-reg-btn" class="btn-discord">Подключить Discord</button>' +
+        '</div>';
       bindEyes(body);
       document.getElementById('dc-reg-btn').onclick = startDiscordOAuth;
-      document.getElementById('lg-submit').onclick = async () => {
-        const q = document.getElementById('lg-login').value.trim().toLowerCase(), p = document.getElementById('lg-pass').value;
+      document.getElementById('lg-submit').onclick = async function() {
+        const q = document.getElementById('lg-login').value.trim().toLowerCase();
+        const p = document.getElementById('lg-pass').value;
         const all = Object.values({ ...getJ('ms_accounts', {}), ...(await fbGet('users') || {}) });
         const found = all.find(a => a.username.toLowerCase() === q || a.tag.toLowerCase() === q || (a.email && a.email.toLowerCase() === q));
         if (!found || found.passwordHash !== hashP(p)) return showToast('❌ Неверный логин или пароль');
