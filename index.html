@@ -711,7 +711,8 @@
         }
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        callback(canvas.toDataURL('image/jpeg', 0.82));
+const format = (maxSize <= 128) ? 'image/png' : 'image/jpeg';
+callback(canvas.toDataURL(format, 0.85));
       };
       img.src = e.target.result;
     };
