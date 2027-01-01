@@ -187,21 +187,40 @@
   #ms-drop-ov.show { display: flex; }
 
   .gallery-wrap {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-    height: 460px; overflow: hidden; border-radius: 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    height: 480px; overflow: hidden; border-radius: 14px;
     background: rgba(12, 16, 16, 0.7); border: 1px solid var(--border); padding: 12px;
-    mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
   }
-  .gallery-col { display: flex; flex-direction: column; gap: 14px; }
-  .col-up { animation: floatUp 24s linear infinite; }
-  .col-down { animation: floatDown 26s linear infinite; }
-  .gallery-wrap:hover .gallery-col { animation-play-state: paused; }
-  .shot-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
-  .shot-card img { width: 100%; height: 165px; object-fit: cover; display: block; }
-  .shot-cap { padding: 8px 10px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) { .gallery-wrap { grid-template-columns: repeat(2, 1fr); } }
+  .gallery-col { display: flex; flex-direction: column; gap: 12px; }
+  .col-up-slow { animation: floatUp 52s linear infinite; }
+  .col-down-slow { animation: floatDown 58s linear infinite; }
+  .col-up-mid { animation: floatUp 46s linear infinite; }
+  .gallery-col:hover, .gallery-col:active { animation-play-state: paused; }
+  .shot-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; flex-shrink: 0; cursor: zoom-in; transition: 0.2s;
+  }
+  .shot-card:hover { border-color: var(--accent); transform: scale(1.02); }
+  .shot-card img { width: 100%; height: 145px; object-fit: cover; display: block; }
+  .shot-cap { padding: 7px 9px; font-size: 12px; color: var(--muted); }
   @keyframes floatUp { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
   @keyframes floatDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
+
+  /* Модальное окно просмотра скриншота */
+  #shotModal {
+    position: fixed; inset: 0; z-index: 950; background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(8px); display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+  }
+  #shotModal.open { display: flex; }
+  #shotModal img {
+    max-width: 94vw; max-height: 82vh; border-radius: 12px;
+    border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.8); cursor: default;
+  }
+  #shotModalCap { color: #ececed; margin-top: 12px; font-size: 15px; text-align: center; max-width: 600px; }
 
   .poll-opt {
     display: block; width: 100%; text-align: left; background: rgba(15,20,20,0.8);
@@ -454,6 +473,12 @@
 <div id="ms-drop-ov"><div style="font-size:38px; margin-bottom:8px;">📥</div><div>Отпустите фото, чтобы прикрепить к публикации</div></div>
 <div id="mcTooltip"><div class="tt-name"></div><div class="tt-desc"></div></div>
 <input type="file" id="hiddenFileInput" accept="image/*" style="display:none;">
+  
+<div id="shotModal" onclick="if(event.target===this) closeShot()">
+  <button class="close-btn" onclick="closeShot()" style="position:fixed; top:16px; right:16px; width:38px; height:38px; font-size:16px;">✕</button>
+  <img id="shotModalImg" src="" alt="">
+  <div id="shotModalCap"></div>
+</div>
 <div id="toast"></div>
 <script>
   // =========================================================================
@@ -989,25 +1014,28 @@ callback(canvas.toDataURL(format, 0.85));
     const events = Object.values(content.events || {});
     document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>${cardImg(e.img)}</div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
-    const polls = Object.values(content.polls || {}), cloudVotes = await fbGet('votes') || {};
-    document.getElementById('pollsList').innerHTML = polls.length ? polls.map(poll => {
-      const saved = localStorage.getItem('vote_' + poll.id), pVotes = cloudVotes[poll.id] || {};
-      return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${cardImg(poll.img)}${poll.options.map((opt, idx) => {
-        const cnt = Object.values(pVotes).filter(v => v === idx).length;
-        return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
-      }).join('')}</div>`;
-    }).join('') : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
-
     const shots = Object.values(content.shots || {});
     if (!shots.length) {
       document.getElementById('shotsList').innerHTML = `<div class="empty-state">Сейчас скриншотов нет.</div>`;
     } else {
-      const c1 = shots.filter((_, i) => i % 2 === 0), c2 = shots.filter((_, i) => i % 2 === 1);
-      const col2 = c2.length ? c2 : c1;
-      const makeCol = arr => [...arr, ...arr].map(s => `<div class="shot-card" style="position:relative;">${delBtn('shots', s.id)}<img src="${s.url}" alt=""><div class="shot-cap">${s.cap || 'MineShah'}</div></div>`).join('');
-      document.getElementById('shotsList').innerHTML = `<div class="gallery-wrap"><div class="gallery-col col-up">${makeCol(c1)}</div><div class="gallery-col col-down">${makeCol(col2)}</div></div>`;
+      const cols = [[], [], []];
+      shots.forEach((s, i) => cols[i % 3].push(s));
+      const filled = cols.map(c => c.length ? c : shots);
+      const makeCol = arr => [...arr, ...arr].map(s => {
+        const capSafe = (s.cap || 'MineShah').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `<div class="shot-card" style="position:relative;" onclick="openShot('${s.url}', '${capSafe}')">
+          ${delBtn('shots', s.id)}
+          <img src="${s.url}" alt="">
+          <div class="shot-cap">${s.cap || 'MineShah'}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('shotsList').innerHTML = `
+        <div class="gallery-wrap">
+          <div class="gallery-col col-up-slow">${makeCol(filled[0])}</div>
+          <div class="gallery-col col-down-slow">${makeCol(filled[1])}</div>
+          <div class="gallery-col col-up-mid">${makeCol(filled[2])}</div>
+        </div>`;
     }
-  }
 
   async function vote(pollId, idx) {
     const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
@@ -1015,6 +1043,16 @@ callback(canvas.toDataURL(format, 0.85));
     await fbPut(`votes/${pollId}/${vid}`, idx);
     showToast("🗳️ Ваш голос учтён!"); await loadAllContent();
   }
+
+    function openShot(url, cap) {
+    document.getElementById('shotModalImg').src = url;
+    document.getElementById('shotModalCap').textContent = cap;
+    document.getElementById('shotModal').classList.add('open');
+  }
+  function closeShot() {
+    document.getElementById('shotModal').classList.remove('open');
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShot(); });
 
   const EYE_O = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_C = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
