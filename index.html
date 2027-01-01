@@ -79,7 +79,7 @@
   .nav-item:hover, .nav-item.active { background: rgba(52, 211, 153, 0.14); color: var(--accent); font-weight: 600; }
 
   /* ========================================================================= */
-  /* 3. СТРАНИЦЫ, КАРТОЧКИ, СОЦСЕТИ И ВЕРСТАК С JPG-КАРТИНКАМИ                 */
+  /* 3. СТРАНИЦЫ, КАРТОЧКИ, СОЦСЕТИ, ВЕРСТАК И OVERLAY ПЕРЕТАСКИВАНИЯ          */
   /* ========================================================================= */
   main { max-width: 740px; margin: 0 auto; padding: 24px 16px 60px; }
   .page { display: none; }
@@ -123,7 +123,6 @@
   details ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: #d4d4d8; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; position: relative; }
 
-  /* Фикс растягивания форм за пределы экрана */
   label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
   input, textarea, select {
     width: 100%; max-width: 100%; background: rgba(15, 20, 20, 0.9); border: 1px solid var(--border);
@@ -146,27 +145,47 @@
     position: absolute; top: 14px; right: 14px; background: #3f1d1d; color: #fca5a5;
     border: 1px solid #7f1d1d; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; z-index: 5;
   }
+  .cam-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: #232e2e; border: 1px dashed var(--accent); color: var(--accent);
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s;
+  }
+  .cam-btn:hover { background: rgba(52, 211, 153, 0.15); }
+  .mini-slot-box { background: rgba(0,0,0,0.25); border: 1px solid var(--border); padding: 8px; border-radius: 8px; }
+  .mini-slot-box.drag-over { background: rgba(52, 211, 153, 0.25) !important; border: 2px dashed var(--accent) !important; }
 
-  /* Верстак 3x3 с поддержкой картинок .jpg */
   .grid-3x3 {
     display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px);
     gap: 4px; background: #101515; padding: 6px; border-radius: 8px; border: 1px solid var(--border);
   }
   .slot {
     background: #232c2c; border: 1px solid #354444; border-radius: 4px;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    font-size: 10px; padding: 3px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 3px; overflow: hidden;
   }
-  .slot img { width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
+  .slot img, .res-slot img { width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
   .res-slot {
     width: 60px; height: 60px; background: #1a2626; border: 2px solid var(--accent);
     border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 4px;
   }
-  .res-slot img { width: 100%; height: 100%; object-fit: contain; }
 
-  /* ========================================================================= */
-  /* 4. ПЛАВАЮЩАЯ ГАЛЕРЕЯ СКРИНШОТОВ В РАЗНОБОЙ (КАК В ДРЕВО SAI)              */
-  /* ========================================================================= */
+  #mcTooltip {
+    position: fixed; z-index: 999; pointer-events: none; display: none;
+    background: rgba(16, 0, 16, 0.94); border: 2px solid #5000ff;
+    box-shadow: 0 0 0 2px #100010, 0 6px 18px rgba(0,0,0,0.75);
+    border-radius: 4px; padding: 8px 12px; max-width: 240px; color: #fff; font-size: 13px; line-height: 1.4;
+  }
+  #mcTooltip .tt-name { color: #55ffff; font-weight: 700; margin-bottom: 3px; }
+  #mcTooltip .tt-desc { color: #aaaaaa; font-size: 12px; white-space: pre-wrap; }
+
+  #ms-drop-ov {
+    position: fixed; inset: 14px; z-index: 999; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(14, 22, 22, 0.92); backdrop-filter: blur(8px);
+    border: 2px dashed var(--accent); border-radius: 16px;
+    color: #fff; font-weight: 700; font-size: 16px; text-align: center; pointer-events: none;
+  }
+  #ms-drop-ov.show { display: flex; }
+
   .gallery-wrap {
     display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
     height: 460px; overflow: hidden; border-radius: 14px;
@@ -178,9 +197,7 @@
   .col-up { animation: floatUp 24s linear infinite; }
   .col-down { animation: floatDown 26s linear infinite; }
   .gallery-wrap:hover .gallery-col { animation-play-state: paused; }
-  .shot-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0;
-  }
+  .shot-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
   .shot-card img { width: 100%; height: 165px; object-fit: cover; display: block; }
   .shot-cap { padding: 8px 10px; font-size: 12px; color: var(--muted); }
   @keyframes floatUp { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
@@ -197,156 +214,91 @@
     position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #052e16;
     padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 200;
   }
-  /* Кнопка загрузки фото (камера) */
-  .cam-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    background: #232e2e; border: 1px dashed var(--accent); color: var(--accent);
-    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s;
-  }
-    .cam-btn.drag-over, .mini-slot-box.drag-over {
-    background: rgba(52, 211, 153, 0.25) !important;
-    border: 2px dashed #34d399 !important;
-    transform: scale(1.02);
-  }
-  /* Всплывающая подсказка у курсора в стиле Minecraft */
-  #mcTooltip {
-    position: fixed; z-index: 999; pointer-events: none; display: none;
-    background: rgba(16, 0, 16, 0.94);
-    border: 2px solid #5000ff;
-    box-shadow: 0 0 0 2px #100010, 0 6px 18px rgba(0,0,0,0.75);
-    border-radius: 4px; padding: 8px 12px; max-width: 240px;
-    color: #fff; font-size: 13px; line-height: 1.4;
-  }
-  #mcTooltip .tt-name { color: #55ffff; font-weight: 700; margin-bottom: 3px; }
-  #mcTooltip .tt-desc { color: #aaaaaa; font-size: 12px; white-space: pre-wrap; }
-  /* Полноэкранный оверлей при перетаскивании фото в Админ-панели (как ch-drop-ov) */
-  #ms-drop-ov {
-    position: fixed; inset: 14px; z-index: 999; display: none;
-    flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(14, 22, 22, 0.92); backdrop-filter: blur(8px);
-    border: 2px dashed var(--accent); border-radius: 16px;
-    color: #fff; font-weight: 700; font-size: 16px; text-align: center; pointer-events: none;
-  }
-  #ms-drop-ov.show { display: flex; }
 </style>
 </head>
 <body>
-<div class="topbar">
+<header class="topbar">
   <div class="topbar-left">
     <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
     <div class="brand">⚔️ MineShah <span>| WIKI</span></div>
   </div>
-  <button id="authBtn" class="auth-btn" onclick="openAuthDrawer('auth')">🔐 Вход / Регистрация</button>
-</div>
-
+  <button id="authBtn" class="auth-btn" onclick="openAuthDrawer('auth')">🔐 Вход</button>
+</header>
 <div id="overlay" class="overlay"></div>
-
 <aside id="drawer">
   <div class="drawer-head">
-    <div class="brand">⚔️ MineShah <span>| WIKI</span></div>
+    <div class="brand">⚔️ MineShah</div>
     <button class="close-btn" onclick="toggleMenu(false)">✕</button>
   </div>
-
-  <div class="nav-group">О проекте</div>
-  <button class="nav-item active" onclick="goPage('home', this)">ℹ️ Информация и вход</button>
-  <button class="nav-item" onclick="goPage('rules', this)">📜 Правила сервера</button>
-  <button class="nav-item" onclick="goPage('apply', this)">📝 Подать заявку</button>
-
-  <div class="nav-group">Игровые механики</div>
-  <button class="nav-item" onclick="goPage('crafts', this)">田 Кастомные крафты</button>
-  <button class="nav-item" onclick="goPage('mechanics', this)">⚙️ Уникальные механики</button>
-
-  <div class="nav-group">Сообщество</div>
-  <button class="nav-item" onclick="goPage('news', this)">📰 Новости и обновления</button>
+  <button class="nav-item active" onclick="goPage('home', this)">ℹ️ Главная</button>
+  <button class="nav-item" onclick="goPage('rules', this)">📜 Правила</button>
+  <button class="nav-item" onclick="goPage('apply', this)">📝 Заявка</button>
+  <button class="nav-item" onclick="goPage('crafts', this)">田 Крафты</button>
+  <button class="nav-item" onclick="goPage('mechanics', this)">⚙️ Механики</button>
+  <button class="nav-item" onclick="goPage('news', this)">📰 Новости</button>
   <button class="nav-item" onclick="goPage('events', this)">🎉 Ивенты</button>
-  <button class="nav-item" onclick="goPage('polls', this)">📊 Голосования</button>
+  <button class="nav-item" onclick="goPage('polls', this)">📊 Опросы</button>
   <button class="nav-item" onclick="goPage('shots', this)">🖼️ Скриншоты</button>
-
   <div id="adminNavGroup" style="display:none;">
-    <div class="nav-group" style="color:#fbbf24;">Управление</div>
     <button class="nav-item" onclick="goPage('admin', this)" style="color:#fbbf24;">👑 Админ-панель</button>
   </div>
 </aside>
 <main>
-  <div id="home" class="page active">
+  <section id="home" class="page active">
     <div id="globalBanner"></div>
-    <h1>MineShah — ванильный сервер.</h1>
-    <p class="subtitle">Информация о входе, правила, рецепты и механики проекта.</p>
-
-    <div class="callout callout-danger">
-      <div class="callout-title">⚠️ Доступ строго по заявкам</div>
-      Для игры на проекте необходимо подать анкету и ознакомиться с правилами.
-    </div>
-
-    <div class="callout callout-warn">
-      <div class="callout-title">❕ Важная информация перед стартом</div>
-      <ul>
-        <li><b>Версия:</b> Minecraft Java 1.21.11.</li>
-        <li><b>Валюта:</b> алмазная руда («ар»).</li>
-        <li><b>Споры:</b> решаются через игровой суд.</li>
-      </ul>
-    </div>
-
+    <h1>MineShah</h1>
+    <p class="subtitle">Ванильный сервер Minecraft Java 1.21.11.</p>
     <div class="callout callout-ok">
-      <div class="callout-title">✅ Адрес подключения к серверу</div>
-      <div style="margin-top:8px;">
-        <span class="ip-box" onclick="copyIP()">📋 5.231.254.202:25753</span>
-      </div>
+      <div class="callout-title">Адрес подключения</div>
+      <span class="ip-box" onclick="copyIP()">5.231.254.202:25753</span>
     </div>
-
-    <div class="link-card" onclick="goPage('rules')"><span>📜 Правила сервера</span><span>›</span></div>
-    <div class="link-card" onclick="goPage('apply')"><span>📝 Подать заявку на сервер</span><span>›</span></div>
-    <div class="link-card" onclick="goPage('crafts')"><span>田 Кастомные крафты</span><span>›</span></div>
-    <div class="link-card" onclick="goPage('shots')"><span>🖼️ Галерея скриншотов</span><span>›</span></div>
-
     <div class="socials-grid">
-      <a id="discordCard" href="https://discord.gg" target="_blank" rel="noopener" class="soc-btn soc-ds">💬 Discord-сервер</a>
-      <a id="tgCard" href="https://t.me/servermainshah" target="_blank" rel="noopener" class="soc-btn soc-tg">✈️ Telegram-канал</a>
-      <a id="ttCard" href="https://www.tiktok.com/@mineshah.official?_r=1&_t=ZS-9Cgpv6cUm7b" target="_blank" rel="noopener" class="soc-btn soc-tt">🎵 TikTok проекта</a>
+      <a id="discordCard" href="#" target="_blank" class="soc-btn soc-ds">💬 Discord</a>
+      <a id="tgCard" href="#" target="_blank" class="soc-btn soc-tg">✈️ Telegram</a>
+      <a id="ttCard" href="#" target="_blank" class="soc-btn soc-tt">🎵 TikTok</a>
     </div>
-  </div>
-  <div id="rules" class="page">
-    <h1>Правила сервера</h1>
-    <p class="subtitle">Играя на проекте, вы соглашаетесь со всеми пунктами.</p>
-    <div id="rulesContainer"></div>
-  </div>
+  </section>
 
-  <div id="apply" class="page">
-    <h1>Подать заявку на сервер</h1>
-    <p class="subtitle">Почта поддержки: <b>help.mineshah@gmail.com</b></p>
+  <section id="rules" class="page">
+    <h1>Правила</h1>
+    <div id="rulesContainer"></div>
+  </section>
+
+  <section id="apply" class="page">
+    <h1>Заявка</h1>
     <div class="card">
       <form id="smpForm">
-        <label>Ник в Minecraft:</label>
-        <input type="text" id="nickname" required placeholder="Steve">
-        <label>Ваш Discord:</label>
-        <input type="text" id="discordTag" required placeholder="username">
-        <label>Возраст:</label>
-        <input type="number" id="age" required min="10" max="99" placeholder="16">
-        <label>О себе и планах:</label>
-        <textarea id="about" rows="3" required placeholder="Планы на игру..."></textarea>
+        <label>Ник:</label><input type="text" id="nickname" required>
+        <label>Discord:</label><input type="text" id="discordTag" required>
+        <label>Возраст:</label><input type="number" id="age" required>
+        <label>О себе:</label><textarea id="about" rows="3" required></textarea>
         <button type="submit" class="btn-primary">Отправить</button>
-        <p id="statusMessage" style="font-weight:bold; margin-top:12px;"></p>
+        <p id="statusMessage"></p>
       </form>
     </div>
-  </div>
+  </section>
+  <section id="crafts" class="page"><h1>Кастомные крафты</h1><div id="craftsList"></div></section>
+  <section id="mechanics" class="page"><h1>Уникальные механики</h1><div id="mechanicsList"></div></section>
+  <section id="news" class="page"><h1>Новости и обновления</h1><div id="postsList"></div></section>
+  <section id="events" class="page"><h1>Ивенты</h1><div id="eventsList"></div></section>
+  <section id="polls" class="page"><h1>Голосования</h1><div id="pollsList"></div></section>
+  <section id="shots" class="page"><h1>Галерея скриншотов</h1><p class="subtitle">Наведите или зажмите, чтобы остановить.</p><div id="shotsList"></div></section>
 
-  <div id="crafts" class="page"><h1>Кастомные крафты</h1><div id="craftsList"></div></div>
-  <div id="mechanics" class="page"><h1>Уникальные механики</h1><div id="mechanicsList"></div></div>
-  <div id="news" class="page"><h1>Новости и обновления</h1><div id="postsList"></div></div>
-  <div id="events" class="page"><h1>Ивенты</h1><div id="eventsList"></div></div>
-  <div id="polls" class="page"><h1>Голосования</h1><div id="pollsList"></div></div>
-  <div id="shots" class="page"><h1>Галерея скриншотов</h1><p class="subtitle">Наведите или зажмите, чтобы остановить.</p><div id="shotsList"></div></div>
+  <!-- АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ) -->
+  <section id="admin" class="page">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h1 style="margin:0;">👑 Админ-панель</h1>
+      <button onclick="downloadBackup()" style="background:#232e2e; color:var(--accent); border:1px solid var(--border); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600;">💾 Бэкап .json</button>
+    </div>
 
-  <div id="admin" class="page">
-    <h1>👑 Админ-панель</h1>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-      <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px;" onclick="switchAdminTab('pub', this)">➕ Публикация</button>
-      <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px; background:#27272a; color:#fff;" onclick="switchAdminTab('cmd', this)">💻 Консоль</button>
-      <button class="btn-primary" style="width:auto; margin:0; padding:9px 14px; background:#27272a; color:#fff;" onclick="switchAdminTab('stat', this)">📊 Статистика</button>
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px;">
+      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px;" onclick="switchAdminTab('pub', this)">➕ Публикация</button>
+      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px; background:#232c2c; color:#fff;" onclick="switchAdminTab('cmd', this)">💻 Консоль</button>
+      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px; background:#232c2c; color:#fff;" onclick="switchAdminTab('stat', this)">📊 Статистика</button>
     </div>
 
     <div id="adm-pub" class="card">
-      <label>Раздел:</label>
+      <label style="margin-top:0;">Раздел публикации:</label>
       <select id="genType" onchange="renderGenFields()">
         <option value="posts">📰 Новости и обновления</option>
         <option value="crafts">田 Кастомные крафты</option>
@@ -359,9 +311,9 @@
       <button class="btn-primary" onclick="publishToFirebase()">🚀 Опубликовать</button>
     </div>
 
-    <div id="adm-cmd" class="card" style="display:none; background:#0f1113;">
-      <div id="termLog" style="font-family:monospace; font-size:13px; background:#090a0b; padding:12px; border-radius:8px; max-height:180px; overflow-y:auto; margin-bottom:10px;">
-        <div>[SYSTEM] Терминал готов. Введите /help</div>
+    <div id="adm-cmd" class="card" style="display:none; background:#0d1111;">
+      <div id="termLog" style="font-family:monospace; font-size:13px; background:#070909; padding:12px; border-radius:8px; height:180px; overflow-y:auto; margin-bottom:10px;">
+        <div style="color:#34d399;">[SYSTEM] Терминал готов. Введите /help</div>
       </div>
       <div style="display:flex; gap:8px;">
         <input type="text" id="termInput" placeholder="/announce Текст..." style="font-family:monospace;" onkeydown="if(event.key==='Enter') runCmd()">
@@ -370,7 +322,7 @@
     </div>
 
     <div id="adm-stat" style="display:none;"><div id="statsContent"></div></div>
-  </div>
+  </section>
 </main>
 
 <div id="ms-drawer" class="ms-drawer">
@@ -378,16 +330,13 @@
     <strong id="ms-drawer-title" style="font-size:16px;">🔐 Вход и регистрация</strong>
     <button class="close-btn" onclick="closeAuthDrawer()">✕</button>
   </div>
-
-  <!-- 1. ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
   <div id="auth-view-login">
     <div class="card">
       <strong style="display:block; margin-bottom:8px;">Войти в аккаунт:</strong>
       <input id="lg-login" placeholder="Ник, тег или почта...">
       <div class="pass-wrap" style="margin-top:8px;">
         <input id="lg-pass" type="password" placeholder="Пароль...">
-          <button type="button" class="eye-btn" data-eye="lg-pass" onclick="togglePass('lg-pass', this)"></button>
-
+        <button type="button" class="eye-btn"></button>
       </div>
       <button type="button" class="btn-primary" onclick="doLogin()">Войти</button>
     </div>
@@ -397,8 +346,6 @@
       <button type="button" class="btn-discord" onclick="startDiscordOAuth()">Подключить Discord</button>
     </div>
   </div>
-
-  <!-- 2. ЭКРАН ЗАВЕРШЕНИЯ РЕГИСТРАЦИИ -->
   <div id="auth-view-reg" style="display:none;">
     <div class="card">
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
@@ -406,28 +353,16 @@
         <div><strong id="rg-name"></strong><div id="rg-tag" style="font-size:12px; color:var(--muted);"></div></div>
       </div>
       <input id="rg-email" placeholder="Ваша почта...">
-      <div class="pass-wrap" style="margin-top:8px;">
-        <input id="rg-p1" type="password" placeholder="Придумайте пароль (от 4 символов)...">
-        <button type="button" class="eye-btn" data-eye="rg-p1" onclick="togglePass('rg-p1', this)"></button>
-      </div>
-      <div class="pass-wrap" style="margin-top:8px;">
-        <input id="rg-p2" type="password" placeholder="Повторите пароль...">
-        <button type="button" class="eye-btn" data-eye="rg-p1" onclick="togglePass('rg-p1', this)"></button>
-      </div>
+      <div class="pass-wrap" style="margin-top:8px;"><input id="rg-p1" type="password" placeholder="Пароль (от 4 символов)..."><button type="button" class="eye-btn"></button></div>
+      <div class="pass-wrap" style="margin-top:8px;"><input id="rg-p2" type="password" placeholder="Повторите пароль..."><button type="button" class="eye-btn"></button></div>
       <button type="button" class="btn-primary" onclick="doRegister()">Создать аккаунт</button>
     </div>
   </div>
-
-  <!-- 3. ЭКРАН ПРОФИЛЯ -->
   <div id="auth-view-prof" style="display:none;">
     <div class="card">
       <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
         <img id="pr-ava" src="" style="width:52px; height:52px; border-radius:50%;">
-        <div>
-          <strong id="pr-name" style="font-size:16px;"></strong>
-          <div id="pr-rank" style="font-size:12px; color:var(--accent); font-weight:600;"></div>
-          <div id="pr-tag" style="font-size:12px; color:var(--muted);"></div>
-        </div>
+        <div><strong id="pr-name" style="font-size:16px;"></strong><div id="pr-rank" style="font-size:12px; color:var(--accent); font-weight:600;"></div><div id="pr-tag" style="font-size:12px; color:var(--muted);"></div></div>
       </div>
       <div id="pr-meta" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
       <button type="button" onclick="goPage('apply'); closeAuthDrawer();" class="btn-primary" style="margin-top:0;">📝 Подать заявку на сервер</button>
@@ -436,39 +371,28 @@
   </div>
 </div>
 
+<div id="ms-drop-ov"><div style="font-size:38px; margin-bottom:8px;">📥</div><div>Отпустите фото, чтобы прикрепить к публикации</div></div>
 <div id="mcTooltip"><div class="tt-name"></div><div class="tt-desc"></div></div>
 <input type="file" id="hiddenFileInput" accept="image/*" style="display:none;">
-<div id="ms-drop-ov">
-  <div style="font-size:36px; margin-bottom:8px;">📥</div>
-  <div>Отпустите фото, чтобы прикрепить к публикации</div>
-  <div style="font-size:12px; color:var(--muted); font-weight:400; margin-top:4px;">Поддерживаются JPG, PNG и WebP</div>
-</div>
-
 <div id="toast"></div>
-
 <script>
   // =========================================================================
-  // 1. НАСТРОЙКИ, FIREBASE И СОЦСЕТИ
+  // 1. НАСТРОЙКИ, FIREBASE И АКТУАЛЬНЫЕ ССЫЛКИ НА СОЦСЕТИ
   // =========================================================================
-<div id="ms-drop-ov">
-  <div style="font-size:38px; margin-bottom:8px;">📥</div>
-  <div>Отпустите фото, чтобы прикрепить к публикации</div>
-  <div style="font-size:12px; color:var(--muted); font-weight:400; margin-top:4px;">Поддерживаются JPG, PNG и WebP</div>
-</div>
-<div id="mcTooltip"><div class="tt-name"></div><div class="tt-desc"></div></div>
-<input type="file" id="hiddenFileInput" accept="image/*" style="display:none;">
-<div id="toast"></div>
-
   const CLIENT_ID = "1588177369708109958";
   const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
-  const SITE_URL = "https://github.io" + "/mineshah/";
+  const SITE_URL = "https://" + "sai-963.github.io" + "/mineshah/";
   const FB_URL = "https://mineshah-ba0a6-default-rtdb.europe-west1." + "firebasedatabase.app";
-  const DEFAULT_AVA = "https://discordapp.com" + "/embed/avatars/0.png";
+  const DEFAULT_AVA = "https://" + "discordapp.com" + "/embed/avatars/0.png";
   const WH_URL = "https://discord.com" + "VSHqFeAxwx5frk-KpbIcaA9ZXWtR5Kim2zKlGWYbQFfA_ubghALklaYwG0wX6cMDaHYS";
 
-  if (document.getElementById('discordCard')) document.getElementById('discordCard').href = "https://" + "discord.gg" + "/KAH4Syncf4";
-  if (document.getElementById('tgCard')) document.getElementById('tgCard').href = "https://" + "t.me" + "/servermainshah";
-  if (document.getElementById('ttCard')) document.getElementById('ttCard').href = "https://" + "www.tiktok.com" + "/@mineshah.official?_r=1&_t=ZS-9ChdzQM3bBC";
+  const DS_URL = "https://" + "discord.gg" + "/KAH4Syncf4";
+  const TG_URL = "https://" + "t.me" + "/servermainshah";
+  const TT_URL = "https://" + "tiktok.com" + "/@mineshah.official?_r=1&_t=ZS-9ChdzQM3bBC";
+
+  if (document.getElementById('discordCard')) document.getElementById('discordCard').href = DS_URL;
+  if (document.getElementById('tgCard')) document.getElementById('tgCard').href = TG_URL;
+  if (document.getElementById('ttCard')) document.getElementById('ttCard').href = TT_URL;
 
   const getJ = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
   const setJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -508,7 +432,7 @@
   }
 
   // =========================================================================
-  // 2. ПРАВИЛА СЕРВЕРА, АККАУНТЫ И ОТПРАВКА ЗАЯВКИ
+  // 2. ПРАВИЛА СЕРВЕРА, СИСТЕМА АККАУНТОВ И ЗАЯВКИ
   // =========================================================================
   const RULES_DATA = [
     { title: "1. Общие положения", open: true, items: ["1.1 Регистрируясь на сервере, вы соглашаетесь со всеми правилами этого списка.", "1.2 Администрация вправе изменять правила с уведомлением игроков.", "1.3 Управление игровыми процессами ведётся администрацией по своему усмотрению.", "1.4 Запрещено распространять информацию, нарушающую законодательство РФ.", "1.5 Администрация сама выбирает вид и длительность наказания."] },
@@ -519,7 +443,7 @@
 
   function getUser() { const id = localStorage.getItem('ms_active_uid'); return id ? (getJ('ms_accounts', {})[id] || null) : null; }
   function isCreator() { const u = getUser(); return !!(u && (u.discordVerifiedEmail || u.email || '').toLowerCase().trim() === CREATOR_EMAIL.toLowerCase()); }
-  function getRank(u) { return !u ? 'Гость' : (isCreator() ? '👑 Создатель MineShah' : 'Игрок'); }
+  function getRank(u) { return !u ? 'Гость' : (isCreator() ? '👑 Создатель MineShah' : (u.rank || 'Игрок')); }
 
   function renderNavbar() {
     const u = getUser(), btn = document.getElementById('authBtn'), dsInput = document.getElementById('discordTag');
@@ -633,72 +557,379 @@
       await fbPost('applications', { nick, ds, age, date: new Date().toLocaleString('ru-RU') });
       status.style.color = "#34d399"; status.innerText = "✅ Заявка отправлена! Перенаправляем в Discord...";
       this.reset();
-      setTimeout(() => window.location.href = document.getElementById('discordCard').href, 2000);
+      setTimeout(() => window.location.href = DS_URL, 2000);
     } catch { status.style.color = "#f87171"; status.innerText = "❌ Ошибка отправки."; }
   });
   // =========================================================================
-  // 3. АДМИН-ПАНЕЛЬ, КОНСОЛЬ, РАСШИРЕННАЯ СТАТИСТИКА И ПЛАВАЮЩАЯ ГАЛЕРЕЯ
+  // 3. АДМИН-ПАНЕЛЬ, ПЕРЕТАСКИВАНИЕ ФОТО, КОНСОЛЬ И СТАТИСТИКА С РАНГАМИ
   // =========================================================================
-  <!-- ========================================================================= -->
-  <!-- АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ: sai963369skorpun@gmail.com)           -->
-  <!-- ========================================================================= -->
-  <div id="admin" class="page">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-      <div>
-        <h1 style="margin:0;">👑 Админ-панель MineShah</h1>
-        <p class="subtitle" style="margin:2px 0 0;">Перетащите фото в любое место окна, чтобы прикрепить его.</p>
-      </div>
-      <button onclick="downloadBackup()" style="background:#232e2e; color:var(--accent); border:1px solid var(--border); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600;">💾 Бэкап .json</button>
-    </div>
+  const CAM_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 
-    <!-- Навигация по вкладкам Админ-панели -->
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px;">
-      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px;" onclick="switchAdminTab('pub', this)">➕ Публикация</button>
-      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px; background:#232c2c; color:#fff;" onclick="switchAdminTab('cmd', this)">💻 Консоль</button>
-      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px; background:#232c2c; color:#fff;" onclick="switchAdminTab('stat', this)">📊 Статистика</button>
-    </div>
+  function switchAdminTab(tab, btn) {
+    ['pub', 'cmd', 'stat'].forEach(t => document.getElementById('adm-' + t).style.display = (t === tab ? 'block' : 'none'));
+    btn.parentElement.querySelectorAll('button').forEach(b => {
+      b.style.background = (b === btn) ? 'var(--accent)' : '#232c2c';
+      b.style.color = (b === btn) ? '#052e16' : '#fff';
+    });
+    if (tab === 'stat') renderStats();
+  }
 
-    <!-- ВКЛАДКА 1: КОНСТРУКТОР ПУБЛИКАЦИЙ -->
-    <div id="adm-pub" class="card">
-      <label style="margin-top:0;">Куда публикуем?</label>
-      <select id="genType" onchange="renderGenFields()" style="font-weight:600;">
-        <option value="posts">📰 Новости и обновления</option>
-        <option value="crafts">田 Кастомные крафты (верстак 3×3)</option>
-        <option value="mechanics">⚙️ Уникальные механики</option>
-        <option value="events">🎉 Ивенты</option>
-        <option value="polls">📊 Голосования</option>
-        <option value="shots">🖼️ Скриншоты в галерею (.jpg)</option>
-      </select>
-      <div id="genFields"></div>
-      <button class="btn-primary" onclick="publishToFirebase()">🚀 Опубликовать на сайт</button>
-    </div>
+  async function loadBanner() {
+    const box = document.getElementById('globalBanner');
+    if (!box) return;
+    const data = await fbGet('announce');
+    if (!data) { box.innerHTML = ''; return; }
+    const text = typeof data === 'string' ? data : (data.text || '');
+    const img = (typeof data === 'object' && data.img) ? `<img src="${data.img}" style="max-width:100%; max-height:220px; border-radius:8px; margin-top:10px; display:block;">` : '';
+    box.innerHTML = `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div><div>${text}</div>${img}</div>`;
+  }
 
-    <!-- ВКЛАДКА 2: КОМАНДНАЯ СТРОКА -->
-    <div id="adm-cmd" class="card" style="display:none; background:#0d1111; border-color:#2c3838;">
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-        <button type="button" onclick="fillCmd('/announce ')" style="background:#1c2525; color:#6ee7b7; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/announce</button>
-        <button type="button" onclick="fillCmd('/announce_img ')" style="background:#1c2525; color:#93c5fd; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/announce_img</button>
-        <button type="button" onclick="fillCmd('/clear')" style="background:#1c2525; color:#fcd34d; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/clear</button>
-        <button type="button" onclick="fillCmd('/help')" style="background:#1c2525; color:#d4d4d8; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/help</button>
-      </div>
-      <div id="termLog" style="font-family:monospace; font-size:13px; background:#070909; padding:12px; border-radius:8px; height:190px; overflow-y:auto; margin-bottom:10px; border:1px solid #1f2929;">
-        <div style="color:#34d399;">[SYSTEM] Терминал MineShah v2.0 готов. Введите команду или перетащите фото.</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="termInput" placeholder="/announce Текст объявления..." style="font-family:monospace;" onkeydown="if(event.key==='Enter') runCmd()">
-        <button class="btn-primary" style="width:auto; margin:0; padding:0 18px;" onclick="runCmd()">OK</button>
-      </div>
-    </div>
+  function logTerm(text, color = '#d4d4d8') {
+    const log = document.getElementById('termLog');
+    if (!log) return;
+    log.innerHTML += `<div style="color:${color}; margin-top:4px;">${text}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
 
-    <!-- ВКЛАДКА 3: ЖИВАЯ СТАТИСТИКА И ИГРОКИ -->
-    <div id="adm-stat" style="display:none;">
-      <div id="statsContent"></div>
-    </div>
-  </div>
+  async function runCmd() {
+    if (!isCreator()) return;
+    const inp = document.getElementById('termInput'), raw = inp.value.trim();
+    if (!raw) return;
+    inp.value = ''; logTerm(`> ${raw}`, '#34d399');
+    const [cmd, ...args] = raw.split(' '), argStr = args.join(' ');
+    if (cmd === '/help') logTerm('Команды: /announce [текст] | /announce_img [текст] (выбор фото) | /clear | /cls', '#93c5fd');
+    else if (cmd === '/announce') {
+      if (!argStr) return logTerm('Укажите текст после /announce', '#fca5a5');
+      await fbPut('announce', { text: argStr, img: '' }); await loadBanner(); logTerm('✅ Опубликовано!', '#6ee7b7');
+    } else if (cmd === '/announce_img') {
+      if (!argStr) return logTerm('Укажите текст после /announce_img', '#fca5a5');
+      pickImageFile(800, async dataUrl => {
+        await fbPut('announce', { text: argStr, img: dataUrl }); await loadBanner(); logTerm('✅ Объявление с фото опубликовано!', '#6ee7b7');
+      });
+    } else if (cmd === '/clear') {
+      await fbPut('announce', null); await loadBanner(); logTerm('🗑️ Удалено.', '#fcd34d');
+    } else if (cmd === '/cls') document.getElementById('termLog').innerHTML = '';
+    else logTerm(`Неизвестная команда: ${cmd}`, '#fca5a5');
+  }
+
+  function processImageFile(file, maxSize, callback) {
+    if (!file || !file.type.startsWith('image/')) return showToast("⚠️ Выберите файл изображения!");
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyImageToTarget(file, targetId, maxSize, previewId) {
+    processImageFile(file, maxSize, dataUrl => {
+      const target = document.getElementById(targetId);
+      if (target) target.value = dataUrl;
+      if (previewId) {
+        const prev = document.getElementById(previewId);
+        if (prev) { prev.src = dataUrl; prev.style.display = 'inline-block'; }
+      }
+      showToast("📷 Фото загружено!");
+    });
+  }
+
+  function pickImageFile(maxSize, callback) {
+    const inp = document.getElementById('hiddenFileInput');
+    inp.value = '';
+    inp.onchange = () => { if (inp.files[0]) processImageFile(inp.files[0], maxSize, callback); };
+    inp.click();
+  }
+
+  function uploadToInput(targetId, maxSize, previewId) {
+    pickImageFile(maxSize, dataUrl => {
+      document.getElementById(targetId).value = dataUrl;
+      if (previewId) {
+        const prev = document.getElementById(previewId);
+        prev.src = dataUrl; prev.style.display = 'inline-block';
+      }
+      showToast("📷 Фото прикреплено!");
+    });
+  }
+
+  // Полноэкранная плашка при наведении файла на окно Админ-панели
+  let dragDepth = 0;
+  document.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    e.preventDefault(); dragDepth++;
+    document.getElementById('ms-drop-ov').classList.add('show');
+  });
+  document.addEventListener('dragover', e => {
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    e.preventDefault();
+    const slot = e.target.closest('.mini-slot-box');
+    document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
+    if (slot) slot.classList.add('drag-over');
+  });
+  document.addEventListener('dragleave', e => {
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      document.getElementById('ms-drop-ov').classList.remove('show');
+      document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
+    }
+  });
+  document.addEventListener('drop', e => {
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    e.preventDefault(); dragDepth = 0;
+    document.getElementById('ms-drop-ov').classList.remove('show');
+    document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (!file) return;
+
+    const slot = e.target.closest('.mini-slot-box');
+    if (slot) {
+      const btn = slot.querySelector('.cam-btn');
+      const m = btn && (btn.getAttribute('onclick') || '').match(/uploadToInput\('([^']+)',\s*(\d+)(?:,\s*'([^']+)')?\)/);
+      if (m) return applyImageToTarget(file, m[1], Number(m[2]), m[3] || null);
+    }
+    if (document.getElementById('adm-cmd').style.display !== 'none') {
+      const txt = document.getElementById('termInput').value.replace('/announce_img', '').replace('/announce', '').trim() || 'Объявление';
+      document.getElementById('termInput').value = '';
+      processImageFile(file, 800, async dataUrl => {
+        await fbPut('announce', { text: txt, img: dataUrl });
+        await loadBanner(); logTerm(`✅ Объявление с фото «${txt}» опубликовано!`, '#6ee7b7');
+      });
+      return;
+    }
+    if (document.getElementById('g_img')) applyImageToTarget(file, 'g_img', 850, 'g_img_prev');
+    else if (document.getElementById('g_res')) applyImageToTarget(file, 'g_res', 96, 'g_res_prev');
+  });
+
+  function renderPhotoBlock(labelText) {
+    return `<label>${labelText}:</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="g_img" placeholder="Перетащи фото в окно или нажми камеру ➔">
+        <button type="button" class="cam-btn" style="white-space:nowrap;" onclick="uploadToInput('g_img', 850, 'g_img_prev')">${CAM_SVG} Фото</button>
+      </div>
+      <img id="g_img_prev" style="display:none; max-height:120px; border-radius:8px; margin-top:8px; border:1px solid var(--border);">`;
+  }
+
+  function renderGenFields() {
+    const type = document.getElementById('genType').value, box = document.getElementById('genFields');
+    if (type === 'posts') {
+      box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>${renderPhotoBlock('Картинка к посту')}`;
+    } else if (type === 'crafts') {
+      let slotsHtml = '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px;">';
+      for (let i = 0; i < 9; i++) {
+        slotsHtml += `<div class="mini-slot-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="font-size:11px; color:var(--muted);">Слот ${i + 1}</span>
+            <img id="gs_prev_${i}" style="display:none; width:24px; height:24px; object-fit:contain; border-radius:4px; background:#111;">
+          </div>
+          <input id="gs_img_${i}" placeholder="Текст / фото" style="font-size:11px; padding:5px;">
+          <button type="button" class="cam-btn" style="width:100%; margin-top:4px; padding:5px; font-size:11px;" onclick="uploadToInput('gs_img_${i}', 96, 'gs_prev_${i}')">${CAM_SVG} Предмет</button>
+          <input id="gs_name_${i}" placeholder="Название" style="font-size:11px; padding:5px; margin-top:4px;">
+          <input id="gs_desc_${i}" placeholder="Описание" style="font-size:11px; padding:5px; margin-top:4px;">
+        </div>`;
+      }
+      slotsHtml += '</div>';
+      box.innerHTML = `<label>Название крафта:</label><input id="g_name"><label>Общее описание:</label><input id="g_desc"><label>Сетка верстака 3×3 (перетаскивай иконки прямо в слоты):</label>${slotsHtml}
+        <div class="mini-slot-box" style="margin-top:10px; border-color:var(--accent);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="color:var(--accent); font-size:13px;">➡️ Результат крафта:</b>
+            <img id="g_res_prev" style="display:none; width:30px; height:30px; object-fit:contain; border-radius:4px; background:#111;">
+          </div>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <input id="g_res" placeholder="Текст или фото результата">
+            <button type="button" class="cam-btn" style="white-space:nowrap;" onclick="uploadToInput('g_res', 96, 'g_res_prev')">${CAM_SVG} Предмет</button>
+          </div>
+          <input id="g_res_name" placeholder="Название итогового предмета" style="margin-top:6px;">
+          <input id="g_res_desc" placeholder="Описание при наведении" style="margin-top:6px;">
+        </div>`;
+    } else if (type === 'mechanics') {
+      box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>${renderPhotoBlock('Картинка механики')}`;
+    } else if (type === 'events') {
+      box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">${renderPhotoBlock('Баннер ивента')}`;
+    } else if (type === 'polls') {
+      box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">${renderPhotoBlock('Картинка к опросу')}`;
+    } else if (type === 'shots') {
+      box.innerHTML = `${renderPhotoBlock('Скриншот для галереи')}<label>Подпись:</label><input id="g_cap" placeholder="Спавн сервера">`;
+    }
+  }
+
+  async function publishToFirebase() {
+    if (!isCreator()) return;
+    const type = document.getElementById('genType').value, id = 'item_' + Date.now();
+    const imgEl = document.getElementById('g_img'), imgVal = imgEl ? imgEl.value.trim() : '';
+    let obj = { id };
+
+    if (type === 'posts') { obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите заголовок!"); }
+    else if (type === 'crafts') {
+      const grid = [];
+      for (let i = 0; i < 9; i++) grid.push({ val: document.getElementById('gs_img_' + i).value.trim(), name: document.getElementById('gs_name_' + i).value.trim(), desc: document.getElementById('gs_desc_' + i).value.trim() });
+      obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid, result: { val: document.getElementById('g_res').value.trim(), name: document.getElementById('g_res_name').value.trim(), desc: document.getElementById('g_res_desc').value.trim() } };
+      if (!obj.name) return showToast("⚠️ Введите название!");
+    } else if (type === 'mechanics') { obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите название!"); }
+    else if (type === 'events') { obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите название!"); }
+    else if (type === 'polls') { obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean), img: imgVal }; if (!obj.question || obj.options.length < 2) return showToast("⚠️ Минимум 2 варианта!"); }
+    else if (type === 'shots') { obj = { id, url: imgVal, cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Выберите фото!"); }
+
+    await fbPut(`content/${type}/${obj.id}`, obj);
+    renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано!");
+  }
+
+  async function deleteContentItem(type, id) {
+    if (!isCreator() || !confirm("Удалить эту запись?")) return;
+    await fbDel(`content/${type}/${id}`); await loadAllContent(); showToast("🗑️ Удалено");
+  }
+
+  async function setUserRank(uid) {
+    if (!isCreator()) return;
+    const rank = prompt("Введите новое звание для игрока (например: Модератор, Судья, Игрок):");
+    if (rank === null) return;
+    await fbPut(`users/${uid}/rank`, rank.trim() || 'Игрок');
+    showToast("✅ Звание обновлено!");
+    renderStats();
+  }
+
+  async function renderStats() {
+    const box = document.getElementById('statsContent');
+    if (!box) return;
+    box.innerHTML = '<div class="empty-state">Загрузка аналитики...</div>';
+    const [users, apps, visits, pres, content, votes] = await Promise.all([
+      fbGet('users'), fbGet('applications'), fbGet('stats/visits'), fbGet('presence'), fbGet('content'), fbGet('votes')
+    ]);
+    const accs = Object.values(users || {}), appList = Object.values(apps || {});
+    const now = Date.now(), activeNow = Object.values(pres || {}).filter(p => now - p.ts < 65000);
+    const pollsList = Object.values((content && content.polls) || {});
+
+    box.innerHTML = `
+      <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:12px; text-align:center;">
+        <div><div style="font-size:24px; font-weight:700; color:#34d399;">${activeNow.length}</div><small style="color:var(--muted);">🟢 Онлайн на сайте</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#60a5fa;">${accs.length}</div><small style="color:var(--muted);">👥 Аккаунтов</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${appList.length}</div><small style="color:var(--muted);">📝 Заявок</small></div>
+        <div><div style="font-size:24px; font-weight:700; color:#c084fc;">${visits || 1}</div><small style="color:var(--muted);">👁️ Всего визитов</small></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">🟢 Кто сейчас на сайте (${activeNow.length})</h3>
+        <div style="font-size:13px; color:var(--muted);">${activeNow.length ? activeNow.map(p => `<span style="display:inline-block; background:#161618; border:1px solid var(--border); padding:4px 10px; border-radius:20px; margin:3px; color:var(--text);">● ${p.name}</span>`).join('') : 'Никого'}</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📊 Итоги последних опросов</h3>
+        ${pollsList.length ? pollsList.map(pl => {
+          const pv = (votes && votes[pl.id]) || {}, total = Object.keys(pv).length;
+          return `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);"><b>${pl.question}</b> <small style="color:var(--muted);">(Голосов: ${total})</small>${pl.options.map((o, i) => {
+            const c = Object.values(pv).filter(v => v === i).length, pct = total ? Math.round((c / total) * 100) : 0;
+            return `<div style="font-size:13px; margin-top:4px;">${o}: <b>${c}</b> (${pct}%)</div>`;
+          }).join('')}</div>`;
+        }).join('') : '<div class="empty-state">Опросов пока нет.</div>'}
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">👥 Зарегистрированные игроки (нажми на звание, чтобы изменить)</h3>
+        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>
+          <button onclick="setUserRank('${a.id}')" style="background:#1c2525; color:var(--accent); border:1px solid var(--border); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; white-space:nowrap;">🏷 ${a.rank || 'Игрок'}</button>
+        </div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
+      </div>`;
+  }
+
+  async function downloadBackup() {
+    const blob = new Blob([JSON.stringify(await fbGet('') || {}, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mineshah_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  }
 
   // =========================================================================
-  // 4. СГЛАЖЕННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ И ГЛАЗИКИ ПАРОЛЯ
+  // 4. ОТРИСОВКА КОНТЕНТА, ПОДСКАЗОК У КУРСОРА И ВЕКТОРНЫХ SVG-ИКОНОК
   // =========================================================================
+  const isImg = s => s && (s.startsWith('data:image') || /\.(jpg|jpeg|png|webp|gif)$/i.test(s) || s.startsWith('http') || s.startsWith('img/'));
+  function renderSlot(item) {
+    const obj = (typeof item === 'string') ? { val: item, name: '', desc: '' } : (item || {});
+    if (!obj.val) return '';
+    const inner = isImg(obj.val) ? `<img src="${obj.val}" alt="">` : obj.val;
+    const n = (obj.name || (!isImg(obj.val) ? obj.val : '')).replace(/"/g, '&quot;');
+    const d = (obj.desc || '').replace(/"/g, '&quot;');
+    return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;" data-tt-name="${n}" data-tt-desc="${d}" onmouseenter="showMcTip(event,this)" onmousemove="moveMcTip(event)" onmouseleave="hideMcTip()" onclick="showMcTip(event,this)">${inner}</div>`;
+  }
+
+  function showMcTip(e, el) {
+    const name = el.getAttribute('data-tt-name'), desc = el.getAttribute('data-tt-desc');
+    if (!name && !desc) return;
+    const tip = document.getElementById('mcTooltip');
+    tip.querySelector('.tt-name').textContent = name;
+    tip.querySelector('.tt-desc').textContent = desc;
+    tip.style.display = 'block';
+    moveMcTip(e);
+  }
+  function moveMcTip(e) {
+    const tip = document.getElementById('mcTooltip');
+    if (tip.style.display !== 'block') return;
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
+    const y = Math.min(window.innerHeight - tip.offsetHeight - 12, e.clientY + 14);
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+  function hideMcTip() { document.getElementById('mcTooltip').style.display = 'none'; }
+
+  const cardImg = url => url ? `<img src="${url}" style="width:100%; max-height:260px; object-fit:cover; border-radius:8px; margin-top:10px; border:1px solid var(--border); display:block;">` : '';
+
+  async function loadAllContent() {
+    const content = await fbGet('content') || {}, admin = isCreator();
+    const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="deleteContentItem('${type}', '${id}')">🗑</button>` : '';
+
+    const crafts = Object.values(content.crafts || {});
+    document.getElementById('craftsList').innerHTML = crafts.length ? crafts.map(c => `
+      <div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+          <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${renderSlot(s)}</div>`).join('')}</div>
+          <div style="font-size:20px; color:var(--accent);">➔</div>
+          <div class="res-slot">${renderSlot(c.result)}</div>
+        </div>
+      </div>`).join('') : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
+
+    const mechanics = Object.values(content.mechanics || {});
+    document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent);">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p>${cardImg(m.img)}</div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
+
+    const posts = Object.values(content.posts || {}).reverse();
+    document.getElementById('postsList').innerHTML = posts.length ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p>${cardImg(p.img)}</div>`).join('') : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
+
+    const events = Object.values(content.events || {});
+    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>${cardImg(e.img)}</div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
+
+    const polls = Object.values(content.polls || {}), cloudVotes = await fbGet('votes') || {};
+    document.getElementById('pollsList').innerHTML = polls.length ? polls.map(poll => {
+      const saved = localStorage.getItem('vote_' + poll.id), pVotes = cloudVotes[poll.id] || {};
+      return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${cardImg(poll.img)}${poll.options.map((opt, idx) => {
+        const cnt = Object.values(pVotes).filter(v => v === idx).length;
+        return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
+      }).join('')}</div>`;
+    }).join('') : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
+
+    const shots = Object.values(content.shots || {});
+    if (!shots.length) {
+      document.getElementById('shotsList').innerHTML = `<div class="empty-state">Сейчас скриншотов нет.</div>`;
+    } else {
+      const c1 = shots.filter((_, i) => i % 2 === 0), c2 = shots.filter((_, i) => i % 2 === 1);
+      const col2 = c2.length ? c2 : c1;
+      const makeCol = arr => [...arr, ...arr].map(s => `<div class="shot-card" style="position:relative;">${delBtn('shots', s.id)}<img src="${s.url}" alt=""><div class="shot-cap">${s.cap || 'MineShah'}</div></div>`).join('');
+      document.getElementById('shotsList').innerHTML = `<div class="gallery-wrap"><div class="gallery-col col-up">${makeCol(c1)}</div><div class="gallery-col col-down">${makeCol(col2)}</div></div>`;
+    }
+  }
+
+  async function vote(pollId, idx) {
+    const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
+    localStorage.setItem('vote_' + pollId, idx);
+    await fbPut(`votes/${pollId}/${vid}`, idx);
+    showToast("🗳️ Ваш голос учтён!"); await loadAllContent();
+  }
+
   const EYE_O = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_C = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -740,4 +971,3 @@
 </script>
 </body>
 </html>
-
