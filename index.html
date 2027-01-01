@@ -450,6 +450,15 @@
   // =========================================================================
   // 1. НАСТРОЙКИ, FIREBASE И СОЦСЕТИ
   // =========================================================================
+<div id="ms-drop-ov">
+  <div style="font-size:38px; margin-bottom:8px;">📥</div>
+  <div>Отпустите фото, чтобы прикрепить к публикации</div>
+  <div style="font-size:12px; color:var(--muted); font-weight:400; margin-top:4px;">Поддерживаются JPG, PNG и WebP</div>
+</div>
+<div id="mcTooltip"><div class="tt-name"></div><div class="tt-desc"></div></div>
+<input type="file" id="hiddenFileInput" accept="image/*" style="display:none;">
+<div id="toast"></div>
+
   const CLIENT_ID = "1588177369708109958";
   const CREATOR_EMAIL = "sai963369skorpun@gmail.com";
   const SITE_URL = "https://github.io" + "/mineshah/";
@@ -630,352 +639,62 @@
   // =========================================================================
   // 3. АДМИН-ПАНЕЛЬ, КОНСОЛЬ, РАСШИРЕННАЯ СТАТИСТИКА И ПЛАВАЮЩАЯ ГАЛЕРЕЯ
   // =========================================================================
-  let dragDepth = 0;
-
-  document.addEventListener('dragenter', e => {
-    if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
-    if (!document.getElementById('admin').classList.contains('active')) return;
-    e.preventDefault();
-    dragDepth++;
-    document.getElementById('ms-drop-ov').classList.add('show');
-  });
-
-  document.addEventListener('dragover', e => {
-    if (!document.getElementById('admin').classList.contains('active')) return;
-    e.preventDefault();
-    const slot = e.target.closest('.mini-slot-box');
-    document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
-    if (slot) slot.classList.add('drag-over');
-  });
-
-  document.addEventListener('dragleave', e => {
-    if (!document.getElementById('admin').classList.contains('active')) return;
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0) {
-      document.getElementById('ms-drop-ov').classList.remove('show');
-      document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
-    }
-  });
-
-  document.addEventListener('drop', e => {
-    if (!document.getElementById('admin').classList.contains('active')) return;
-    e.preventDefault();
-    dragDepth = 0;
-    document.getElementById('ms-drop-ov').classList.remove('show');
-    document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
-
-    const file = e.dataTransfer && e.dataTransfer.files[0];
-    if (!file) return;
-
-    // Если бросили на конкретный слот крафта — загружаем в него
-    const slot = e.target.closest('.mini-slot-box');
-    if (slot) {
-      const btn = slot.querySelector('.cam-btn');
-      const m = btn && (btn.getAttribute('onclick') || '').match(/uploadToInput\('([^']+)',\s*(\d+)(?:,\s*'([^']+)')?\)/);
-      if (m) return applyImageToTarget(file, m[1], Number(m[2]), m[3] || null);
-    }
-
-    // Если открыта вкладка консоли — прикрепляем к объявлению
-    if (document.getElementById('adm-cmd').style.display !== 'none') {
-      const txt = document.getElementById('termInput').value.replace('/announce_img', '').replace('/announce', '').trim() || 'Объявление';
-      document.getElementById('termInput').value = '';
-      processImageFile(file, 800, async dataUrl => {
-        await fbPut('announce', { text: txt, img: dataUrl });
-        await loadBanner();
-        logTerm(`✅ Объявление с фото «${txt}» опубликовано!`, '#6ee7b7');
-      });
-      return;
-    }
-
-    // Иначе прикрепляем к текущей форме публикации (пост, опрос, ивент, скриншот)
-    if (document.getElementById('g_img')) {
-      applyImageToTarget(file, 'g_img', 850, 'g_img_prev');
-    } else if (document.getElementById('g_res')) {
-      applyImageToTarget(file, 'g_res', 96, 'g_res_prev');
-    }
-  });
-
-  function processImageFile(file, maxSize, callback) {
-    if (!file || !file.type.startsWith('image/')) return showToast("⚠️ Выберите файл изображения!");
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height;
-        if (w > maxSize || h > maxSize) {
-          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
-          else { w = Math.round(w * maxSize / h); h = maxSize; }
-        }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        callback(canvas.toDataURL('image/jpeg', 0.82));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function applyImageToTarget(file, targetId, maxSize, previewId) {
-    processImageFile(file, maxSize, dataUrl => {
-      const target = document.getElementById(targetId);
-      if (target) target.value = dataUrl;
-      if (previewId) {
-        const prev = document.getElementById(previewId);
-        if (prev) { prev.src = dataUrl; prev.style.display = 'inline-block'; }
-      }
-      showToast("📷 Фото загружено!");
-    });
-  }
-
-  function pickImageFile(maxSize, callback) {
-    const inp = document.getElementById('hiddenFileInput');
-    inp.value = '';
-    inp.onchange = () => { if (inp.files[0]) processImageFile(inp.files[0], maxSize, callback); };
-    inp.click();
-  }
-
-  function uploadToInput(targetId, maxSize, previewId) {
-    pickImageFile(maxSize, dataUrl => {
-      document.getElementById(targetId).value = dataUrl;
-      if (previewId) {
-        const prev = document.getElementById(previewId);
-        if (prev) { prev.src = dataUrl; prev.style.display = 'inline-block'; }
-      }
-      showToast("📷 Фото прикреплено!");
-    });
-  }
-
-  // Обработка перетаскивания файла мышкой (Drag & Drop) на любую кнопку .cam-btn
-  document.addEventListener('dragover', e => {
-    const zone = e.target.closest('.cam-btn, .mini-slot-box');
-    if (!zone) return;
-    e.preventDefault();
-    zone.classList.add('drag-over');
-  });
-
-  document.addEventListener('dragleave', e => {
-    const zone = e.target.closest('.cam-btn, .mini-slot-box');
-    if (zone) zone.classList.remove('drag-over');
-  });
-
-  document.addEventListener('drop', e => {
-    const zone = e.target.closest('.cam-btn, .mini-slot-box');
-    if (!zone) return;
-    e.preventDefault();
-    zone.classList.remove('drag-over');
-    const file = e.dataTransfer && e.dataTransfer.files[0];
-    if (!file) return;
-
-    const btn = zone.classList.contains('cam-btn') ? zone : zone.querySelector('.cam-btn');
-    if (!btn) return;
-    const match = (btn.getAttribute('onclick') || '').match(/uploadToInput\('([^']+)',\s*(\d+)(?:,\s*'([^']+)')?\)/);
-    if (match) applyImageToTarget(file, match[1], Number(match[2]), match[3] || null);
-  });
-
-  function renderPhotoBlock(labelText) {
-    return `<label>${labelText} (необязательно):</label>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input id="g_img" placeholder="Ссылка или нажми кнопку камеры ➔">
-        <button type="button" class="cam-btn" style="white-space:nowrap;" onclick="uploadToInput('g_img', 850, 'g_img_prev')">${CAM_SVG} Фото</button>
+  <!-- ========================================================================= -->
+  <!-- АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ: sai963369skorpun@gmail.com)           -->
+  <!-- ========================================================================= -->
+  <div id="admin" class="page">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <h1 style="margin:0;">👑 Админ-панель MineShah</h1>
+        <p class="subtitle" style="margin:2px 0 0;">Перетащите фото в любое место окна, чтобы прикрепить его.</p>
       </div>
-      <img id="g_img_prev" style="display:none; max-height:120px; border-radius:8px; margin-top:8px; border:1px solid var(--border);">`;
-  }
-  function renderGenFields() {
-    const type = document.getElementById('genType').value, box = document.getElementById('genFields');
-    if (type === 'posts') {
-      box.innerHTML = `<label>Тег:</label><input id="g_tag" value="Обновление"><label>Заголовок:</label><input id="g_title"><label>Текст:</label><textarea id="g_text" rows="3"></textarea>${renderPhotoBlock('Картинка к посту')}`;
-    } else if (type === 'crafts') {
-      let slotsHtml = '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px;">';
-      for (let i = 0; i < 9; i++) {
-        slotsHtml += `<div class="mini-slot-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-size:11px; color:var(--muted);">Слот ${i + 1}</span>
-            <img id="gs_prev_${i}" style="display:none; width:24px; height:24px; object-fit:contain; border-radius:4px; background:#111;">
-          </div>
-          <input id="gs_img_${i}" placeholder="Текст / URL" style="font-size:11px; padding:5px;">
-          <button type="button" class="cam-btn" style="width:100%; margin-top:4px; padding:5px; font-size:11px;" onclick="uploadToInput('gs_img_${i}', 96, 'gs_prev_${i}')">${CAM_SVG} Предмет</button>
-          <input id="gs_name_${i}" placeholder="Название" style="font-size:11px; padding:5px; margin-top:4px;">
-          <input id="gs_desc_${i}" placeholder="Описание" style="font-size:11px; padding:5px; margin-top:4px;">
-        </div>`;
-      }
-      slotsHtml += '</div>';
-      box.innerHTML = `<label>Название крафта:</label><input id="g_name"><label>Общее описание:</label><input id="g_desc"><label>Сетка верстака 3×3 (загружай картинки предметов через камеру):</label>${slotsHtml}
-        <div class="mini-slot-box" style="margin-top:10px; border-color:var(--accent);">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="color:var(--accent); font-size:13px;">➡️ Результат крафта:</b>
-            <img id="g_res_prev" style="display:none; width:30px; height:30px; object-fit:contain; border-radius:4px; background:#111;">
-          </div>
-          <div style="display:flex; gap:8px; margin-top:6px;">
-            <input id="g_res" placeholder="Текст или фото результата">
-            <button type="button" class="cam-btn" style="white-space:nowrap;" onclick="uploadToInput('g_res', 96, 'g_res_prev')">${CAM_SVG} Предмет</button>
-          </div>
-          <input id="g_res_name" placeholder="Название итогового предмета" style="margin-top:6px;">
-          <input id="g_res_desc" placeholder="Описание при наведении" style="margin-top:6px;">
-        </div>`;
-    } else if (type === 'mechanics') {
-      box.innerHTML = `<label>Название механики:</label><input id="g_title"><label>Описание:</label><textarea id="g_desc" rows="3"></textarea>${renderPhotoBlock('Картинка механики')}`;
-    } else if (type === 'events') {
-      box.innerHTML = `<label>Название ивента:</label><input id="g_title"><label>Дата и время:</label><input id="g_date"><label>Награда:</label><input id="g_reward">${renderPhotoBlock('Баннер ивента')}`;
-    } else if (type === 'polls') {
-      box.innerHTML = `<label>Вопрос голосования:</label><input id="g_q"><label>Варианты через запятую:</label><input id="g_opts" placeholder="Вариант 1, Вариант 2">${renderPhotoBlock('Картинка к опросу')}`;
-    } else if (type === 'shots') {
-      box.innerHTML = `${renderPhotoBlock('Скриншот для галереи')}<label>Подпись:</label><input id="g_cap" placeholder="Спавн сервера">`;
-    }
-  }
+      <button onclick="downloadBackup()" style="background:#232e2e; color:var(--accent); border:1px solid var(--border); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600;">💾 Бэкап .json</button>
+    </div>
 
-  async function publishToFirebase() {
-    if (!isCreator()) return;
-    const type = document.getElementById('genType').value, id = 'item_' + Date.now();
-    const imgEl = document.getElementById('g_img');
-    const imgVal = imgEl ? imgEl.value.trim() : '';
-    let obj = { id };
+    <!-- Навигация по вкладкам Админ-панели -->
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px;">
+      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px;" onclick="switchAdminTab('pub', this)">➕ Публикация</button>
+      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px; background:#232c2c; color:#fff;" onclick="switchAdminTab('cmd', this)">💻 Консоль</button>
+      <button class="btn-primary adm-tab-btn" style="margin:0; padding:10px; background:#232c2c; color:#fff;" onclick="switchAdminTab('stat', this)">📊 Статистика</button>
+    </div>
 
-    if (type === 'posts') { obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите заголовок!"); }
-    else if (type === 'crafts') {
-      const grid = [];
-      for (let i = 0; i < 9; i++) grid.push({ val: document.getElementById('gs_img_' + i).value.trim(), name: document.getElementById('gs_name_' + i).value.trim(), desc: document.getElementById('gs_desc_' + i).value.trim() });
-      obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid, result: { val: document.getElementById('g_res').value.trim(), name: document.getElementById('g_res_name').value.trim(), desc: document.getElementById('g_res_desc').value.trim() } };
-      if (!obj.name) return showToast("⚠️ Введите название!");
-    } else if (type === 'mechanics') { obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите название!"); }
-    else if (type === 'events') { obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите название!"); }
-    else if (type === 'polls') { obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean), img: imgVal }; if (!obj.question || obj.options.length < 2) return showToast("⚠️ Минимум 2 варианта!"); }
-    else if (type === 'shots') { obj = { id, url: imgVal, cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Выберите фото!"); }
+    <!-- ВКЛАДКА 1: КОНСТРУКТОР ПУБЛИКАЦИЙ -->
+    <div id="adm-pub" class="card">
+      <label style="margin-top:0;">Куда публикуем?</label>
+      <select id="genType" onchange="renderGenFields()" style="font-weight:600;">
+        <option value="posts">📰 Новости и обновления</option>
+        <option value="crafts">田 Кастомные крафты (верстак 3×3)</option>
+        <option value="mechanics">⚙️ Уникальные механики</option>
+        <option value="events">🎉 Ивенты</option>
+        <option value="polls">📊 Голосования</option>
+        <option value="shots">🖼️ Скриншоты в галерею (.jpg)</option>
+      </select>
+      <div id="genFields"></div>
+      <button class="btn-primary" onclick="publishToFirebase()">🚀 Опубликовать на сайт</button>
+    </div>
 
-    await fbPut(`content/${type}/${obj.id}`, obj);
-    renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано!");
-  }
-
-  async function deleteContentItem(type, id) {
-    if (!isCreator() || !confirm("Удалить эту запись?")) return;
-    await fbDel(`content/${type}/${id}`); await loadAllContent(); showToast("🗑️ Удалено");
-  }
-  async function renderStats() {
-    const box = document.getElementById('statsContent');
-    if (!box) return;
-    box.innerHTML = '<div class="empty-state">Загрузка аналитики...</div>';
-    const [users, apps, visits, pres, content, votes] = await Promise.all([
-      fbGet('users'), fbGet('applications'), fbGet('stats/visits'), fbGet('presence'), fbGet('content'), fbGet('votes')
-    ]);
-    const accs = Object.values(users || {}), appList = Object.values(apps || {});
-    const now = Date.now(), activeNow = Object.values(pres || {}).filter(p => now - p.ts < 65000);
-    const pollsList = Object.values((content && content.polls) || {});
-
-    box.innerHTML = `
-      <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:12px; text-align:center;">
-        <div><div style="font-size:24px; font-weight:700; color:#34d399;">${activeNow.length}</div><small style="color:var(--muted);">🟢 Онлайн на сайте</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#60a5fa;">${accs.length}</div><small style="color:var(--muted);">👥 Аккаунтов</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#fcd34d;">${appList.length}</div><small style="color:var(--muted);">📝 Заявок</small></div>
-        <div><div style="font-size:24px; font-weight:700; color:#c084fc;">${visits || 1}</div><small style="color:var(--muted);">👁️ Всего визитов</small></div>
+    <!-- ВКЛАДКА 2: КОМАНДНАЯ СТРОКА -->
+    <div id="adm-cmd" class="card" style="display:none; background:#0d1111; border-color:#2c3838;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" onclick="fillCmd('/announce ')" style="background:#1c2525; color:#6ee7b7; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/announce</button>
+        <button type="button" onclick="fillCmd('/announce_img ')" style="background:#1c2525; color:#93c5fd; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/announce_img</button>
+        <button type="button" onclick="fillCmd('/clear')" style="background:#1c2525; color:#fcd34d; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/clear</button>
+        <button type="button" onclick="fillCmd('/help')" style="background:#1c2525; color:#d4d4d8; border:1px solid #2c3838; padding:4px 9px; border-radius:6px; font-size:12px; cursor:pointer;">/help</button>
       </div>
-      <div class="card">
-        <h3 style="margin-top:0;">🟢 Кто сейчас на сайте (${activeNow.length})</h3>
-        <div style="font-size:13px; color:var(--muted);">${activeNow.length ? activeNow.map(p => `<span style="display:inline-block; background:#161618; border:1px solid var(--border); padding:4px 10px; border-radius:20px; margin:3px; color:var(--text);">● ${p.name}</span>`).join('') : 'Никого'}</div>
+      <div id="termLog" style="font-family:monospace; font-size:13px; background:#070909; padding:12px; border-radius:8px; height:190px; overflow-y:auto; margin-bottom:10px; border:1px solid #1f2929;">
+        <div style="color:#34d399;">[SYSTEM] Терминал MineShah v2.0 готов. Введите команду или перетащите фото.</div>
       </div>
-      <div class="card">
-        <h3 style="margin-top:0;">📊 Итоги последних опросов</h3>
-        ${pollsList.length ? pollsList.map(pl => {
-          const pv = (votes && votes[pl.id]) || {}, total = Object.keys(pv).length;
-          return `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);"><b>${pl.question}</b> <small style="color:var(--muted);">(Голосов: ${total})</small>${pl.options.map((o, i) => {
-            const c = Object.values(pv).filter(v => v === i).length, pct = total ? Math.round((c / total) * 100) : 0;
-            return `<div style="font-size:13px; margin-top:4px;">${o}: <b>${c}</b> (${pct}%)</div>`;
-          }).join('')}</div>`;
-        }).join('') : '<div class="empty-state">Опросов пока нет.</div>'}
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="termInput" placeholder="/announce Текст объявления..." style="font-family:monospace;" onkeydown="if(event.key==='Enter') runCmd()">
+        <button class="btn-primary" style="width:auto; margin:0; padding:0 18px;" onclick="runCmd()">OK</button>
       </div>
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">👥 Зарегистрированные игроки</h3>
-          <button onclick="downloadBackup()" style="background:#27272a; color:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">💾 Скачать .json</button>
-        </div>
-        ${accs.length ? accs.map(a => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;"><b>${a.username}</b> (@${a.tag}) — ${a.email} <small style="color:var(--muted);">[${a.createdAt}]</small></div>`).join('') : '<div class="empty-state">Пока нет аккаунтов.</div>'}
-      </div>`;
-  }
+    </div>
 
-  async function downloadBackup() {
-    const blob = new Blob([JSON.stringify(await fbGet('') || {}, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mineshah_${new Date().toISOString().slice(0, 10)}.json`; a.click();
-  }
-
-  const isImg = s => s && (s.startsWith('data:image') || /\.(jpg|jpeg|png|webp|gif)$/i.test(s) || s.startsWith('http') || s.startsWith('img/'));
-  function renderSlot(item) {
-    const obj = (typeof item === 'string') ? { val: item, name: '', desc: '' } : (item || {});
-    if (!obj.val) return '';
-    const inner = isImg(obj.val) ? `<img src="${obj.val}" alt="">` : obj.val;
-    const n = (obj.name || (!isImg(obj.val) ? obj.val : '')).replace(/"/g, '&quot;');
-    const d = (obj.desc || '').replace(/"/g, '&quot;');
-    return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;" data-tt-name="${n}" data-tt-desc="${d}" onmouseenter="showMcTip(event,this)" onmousemove="moveMcTip(event)" onmouseleave="hideMcTip()" onclick="showMcTip(event,this)">${inner}</div>`;
-  }
-
-  function showMcTip(e, el) {
-    const name = el.getAttribute('data-tt-name'), desc = el.getAttribute('data-tt-desc');
-    if (!name && !desc) return;
-    const tip = document.getElementById('mcTooltip');
-    tip.querySelector('.tt-name').textContent = name;
-    tip.querySelector('.tt-desc').textContent = desc;
-    tip.style.display = 'block';
-    moveMcTip(e);
-  }
-  function moveMcTip(e) {
-    const tip = document.getElementById('mcTooltip');
-    if (tip.style.display !== 'block') return;
-    const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
-    const y = Math.min(window.innerHeight - tip.offsetHeight - 12, e.clientY + 14);
-    tip.style.left = Math.max(8, x) + 'px';
-    tip.style.top = Math.max(8, y) + 'px';
-  }
-  function hideMcTip() { document.getElementById('mcTooltip').style.display = 'none'; }
-
-  const cardImg = url => url ? `<img src="${url}" style="width:100%; max-height:260px; object-fit:cover; border-radius:8px; margin-top:10px; border:1px solid var(--border); display:block;">` : '';
-
-  async function loadAllContent() {
-    const content = await fbGet('content') || {}, admin = isCreator();
-    const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="deleteContentItem('${type}', '${id}')">🗑</button>` : '';
-
-    const crafts = Object.values(content.crafts || {});
-    document.getElementById('craftsList').innerHTML = crafts.length ? crafts.map(c => `
-      <div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
-        <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
-          <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${renderSlot(s)}</div>`).join('')}</div>
-          <div style="font-size:20px; color:var(--accent);">➔</div>
-          <div class="res-slot">${renderSlot(c.result)}</div>
-        </div>
-      </div>`).join('') : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
-
-    const mechanics = Object.values(content.mechanics || {});
-    document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent);">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p>${cardImg(m.img)}</div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
-
-    const posts = Object.values(content.posts || {}).reverse();
-    document.getElementById('postsList').innerHTML = posts.length ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p>${cardImg(p.img)}</div>`).join('') : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
-
-    const events = Object.values(content.events || {});
-    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>${cardImg(e.img)}</div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
-
-    const polls = Object.values(content.polls || {}), cloudVotes = await fbGet('votes') || {};
-    document.getElementById('pollsList').innerHTML = polls.length ? polls.map(poll => {
-      const saved = localStorage.getItem('vote_' + poll.id), pVotes = cloudVotes[poll.id] || {};
-      return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${cardImg(poll.img)}${poll.options.map((opt, idx) => {
-        const cnt = Object.values(pVotes).filter(v => v === idx).length;
-        return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
-      }).join('')}</div>`;
-    }).join('') : `<div class="empty-state">Сейчас активных голосований нет.</div>`;
-
-    const shots = Object.values(content.shots || {});
-    if (!shots.length) {
-      document.getElementById('shotsList').innerHTML = `<div class="empty-state">Сейчас скриншотов нет.</div>`;
-    } else {
-      const c1 = shots.filter((_, i) => i % 2 === 0), c2 = shots.filter((_, i) => i % 2 === 1);
-      const col2 = c2.length ? c2 : c1;
-      const makeCol = arr => [...arr, ...arr].map(s => `<div class="shot-card" style="position:relative;">${delBtn('shots', s.id)}<img src="${s.url}" alt=""><div class="shot-cap">${s.cap || 'MineShah'}</div></div>`).join('');
-      document.getElementById('shotsList').innerHTML = `<div class="gallery-wrap"><div class="gallery-col col-up">${makeCol(c1)}</div><div class="gallery-col col-down">${makeCol(col2)}</div></div>`;
-    }
-  }
-
-  async function vote(pollId, idx) {
-    const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
-    localStorage.setItem('vote_' + pollId, idx);
-    await fbPut(`votes/${pollId}/${vid}`, idx);
-    showToast("🗳️ Ваш голос учтён!"); await loadAllContent();
-  }
+    <!-- ВКЛАДКА 3: ЖИВАЯ СТАТИСТИКА И ИГРОКИ -->
+    <div id="adm-stat" style="display:none;">
+      <div id="statsContent"></div>
+    </div>
+  </div>
 
   // =========================================================================
   // 4. СГЛАЖЕННЫЕ ВЕКТОРНЫЕ SVG-ИКОНКИ И ГЛАЗИКИ ПАРОЛЯ
