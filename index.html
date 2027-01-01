@@ -203,9 +203,11 @@
     background: #232e2e; border: 1px dashed var(--accent); color: var(--accent);
     padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s;
   }
-  .cam-btn:hover { background: rgba(52, 211, 153, 0.15); }
-  .mini-slot-box { background: rgba(0,0,0,0.25); border: 1px solid var(--border); padding: 8px; border-radius: 8px; }
-
+    .cam-btn.drag-over, .mini-slot-box.drag-over {
+    background: rgba(52, 211, 153, 0.25) !important;
+    border: 2px dashed #34d399 !important;
+    transform: scale(1.02);
+  }
   /* Всплывающая подсказка у курсора в стиле Minecraft */
   #mcTooltip {
     position: fixed; z-index: 999; pointer-events: none; display: none;
@@ -662,30 +664,43 @@
     else logTerm(`Неизвестная команда: ${cmd}`, '#fca5a5');
   }
 
+  function processImageFile(file, maxSize, callback) {
+    if (!file || !file.type.startsWith('image/')) return showToast("⚠️ Выберите файл изображения!");
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyImageToTarget(file, targetId, maxSize, previewId) {
+    processImageFile(file, maxSize, dataUrl => {
+      const target = document.getElementById(targetId);
+      if (target) target.value = dataUrl;
+      if (previewId) {
+        const prev = document.getElementById(previewId);
+        if (prev) { prev.src = dataUrl; prev.style.display = 'inline-block'; }
+      }
+      showToast("📷 Фото загружено!");
+    });
+  }
+
   function pickImageFile(maxSize, callback) {
     const inp = document.getElementById('hiddenFileInput');
     inp.value = '';
-    inp.onchange = () => {
-      const file = inp.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let w = img.width, h = img.height;
-          if (w > maxSize || h > maxSize) {
-            if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
-            else { w = Math.round(w * maxSize / h); h = maxSize; }
-          }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.82));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
+    inp.onchange = () => { if (inp.files[0]) processImageFile(inp.files[0], maxSize, callback); };
     inp.click();
   }
 
@@ -694,11 +709,38 @@
       document.getElementById(targetId).value = dataUrl;
       if (previewId) {
         const prev = document.getElementById(previewId);
-        prev.src = dataUrl; prev.style.display = 'inline-block';
+        if (prev) { prev.src = dataUrl; prev.style.display = 'inline-block'; }
       }
       showToast("📷 Фото прикреплено!");
     });
   }
+
+  // Обработка перетаскивания файла мышкой (Drag & Drop) на любую кнопку .cam-btn
+  document.addEventListener('dragover', e => {
+    const zone = e.target.closest('.cam-btn, .mini-slot-box');
+    if (!zone) return;
+    e.preventDefault();
+    zone.classList.add('drag-over');
+  });
+
+  document.addEventListener('dragleave', e => {
+    const zone = e.target.closest('.cam-btn, .mini-slot-box');
+    if (zone) zone.classList.remove('drag-over');
+  });
+
+  document.addEventListener('drop', e => {
+    const zone = e.target.closest('.cam-btn, .mini-slot-box');
+    if (!zone) return;
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (!file) return;
+
+    const btn = zone.classList.contains('cam-btn') ? zone : zone.querySelector('.cam-btn');
+    if (!btn) return;
+    const match = (btn.getAttribute('onclick') || '').match(/uploadToInput\('([^']+)',\s*(\d+)(?:,\s*'([^']+)')?\)/);
+    if (match) applyImageToTarget(file, match[1], Number(match[2]), match[3] || null);
+  });
 
   function renderPhotoBlock(labelText) {
     return `<label>${labelText} (необязательно):</label>
