@@ -219,6 +219,15 @@
   }
   #mcTooltip .tt-name { color: #55ffff; font-weight: 700; margin-bottom: 3px; }
   #mcTooltip .tt-desc { color: #aaaaaa; font-size: 12px; white-space: pre-wrap; }
+  /* Полноэкранный оверлей при перетаскивании фото в Админ-панели (как ch-drop-ov) */
+  #ms-drop-ov {
+    position: fixed; inset: 14px; z-index: 999; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(14, 22, 22, 0.92); backdrop-filter: blur(8px);
+    border: 2px dashed var(--accent); border-radius: 16px;
+    color: #fff; font-weight: 700; font-size: 16px; text-align: center; pointer-events: none;
+  }
+  #ms-drop-ov.show { display: flex; }
 </style>
 </head>
 <body>
@@ -429,6 +438,12 @@
 
 <div id="mcTooltip"><div class="tt-name"></div><div class="tt-desc"></div></div>
 <input type="file" id="hiddenFileInput" accept="image/*" style="display:none;">
+<div id="ms-drop-ov">
+  <div style="font-size:36px; margin-bottom:8px;">📥</div>
+  <div>Отпустите фото, чтобы прикрепить к публикации</div>
+  <div style="font-size:12px; color:var(--muted); font-weight:400; margin-top:4px;">Поддерживаются JPG, PNG и WebP</div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -615,54 +630,70 @@
   // =========================================================================
   // 3. АДМИН-ПАНЕЛЬ, КОНСОЛЬ, РАСШИРЕННАЯ СТАТИСТИКА И ПЛАВАЮЩАЯ ГАЛЕРЕЯ
   // =========================================================================
-  const CAM_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  let dragDepth = 0;
 
-  function switchAdminTab(tab, btn) {
-    ['pub', 'cmd', 'stat'].forEach(t => document.getElementById('adm-' + t).style.display = (t === tab ? 'block' : 'none'));
-    btn.parentElement.querySelectorAll('button').forEach(b => {
-      b.style.background = (b === btn) ? 'var(--accent)' : '#27272a';
-      b.style.color = (b === btn) ? '#052e16' : '#fff';
-    });
-    if (tab === 'stat') renderStats();
-  }
+  document.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    e.preventDefault();
+    dragDepth++;
+    document.getElementById('ms-drop-ov').classList.add('show');
+  });
 
-  async function loadBanner() {
-    const box = document.getElementById('globalBanner');
-    if (!box) return;
-    const data = await fbGet('announce');
-    if (!data) { box.innerHTML = ''; return; }
-    const text = typeof data === 'string' ? data : (data.text || '');
-    const img = (typeof data === 'object' && data.img) ? `<img src="${data.img}" style="max-width:100%; max-height:220px; border-radius:8px; margin-top:10px; display:block;">` : '';
-    box.innerHTML = `<div class="callout callout-warn" style="border-width:2px;"><div class="callout-title">📢 Объявление администрации</div><div>${text}</div>${img}</div>`;
-  }
+  document.addEventListener('dragover', e => {
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    e.preventDefault();
+    const slot = e.target.closest('.mini-slot-box');
+    document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
+    if (slot) slot.classList.add('drag-over');
+  });
 
-  function logTerm(text, color = '#d4d4d8') {
-    const log = document.getElementById('termLog');
-    if (!log) return;
-    log.innerHTML += `<div style="color:${color}; margin-top:4px;">${text}</div>`;
-    log.scrollTop = log.scrollHeight;
-  }
+  document.addEventListener('dragleave', e => {
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      document.getElementById('ms-drop-ov').classList.remove('show');
+      document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
+    }
+  });
 
-  async function runCmd() {
-    if (!isCreator()) return;
-    const inp = document.getElementById('termInput'), raw = inp.value.trim();
-    if (!raw) return;
-    inp.value = ''; logTerm(`> ${raw}`, '#34d399');
-    const [cmd, ...args] = raw.split(' '), argStr = args.join(' ');
-    if (cmd === '/help') logTerm('Команды: /announce [текст] | /announce_img [текст] (выбор фото) | /clear | /cls', '#93c5fd');
-    else if (cmd === '/announce') {
-      if (!argStr) return logTerm('Укажите текст после /announce', '#fca5a5');
-      await fbPut('announce', { text: argStr, img: '' }); await loadBanner(); logTerm('✅ Опубликовано!', '#6ee7b7');
-    } else if (cmd === '/announce_img') {
-      if (!argStr) return logTerm('Укажите текст после /announce_img', '#fca5a5');
-      pickImageFile(800, async dataUrl => {
-        await fbPut('announce', { text: argStr, img: dataUrl }); await loadBanner(); logTerm('✅ Объявление с фото опубликовано!', '#6ee7b7');
+  document.addEventListener('drop', e => {
+    if (!document.getElementById('admin').classList.contains('active')) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.getElementById('ms-drop-ov').classList.remove('show');
+    document.querySelectorAll('.mini-slot-box').forEach(s => s.classList.remove('drag-over'));
+
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (!file) return;
+
+    // Если бросили на конкретный слот крафта — загружаем в него
+    const slot = e.target.closest('.mini-slot-box');
+    if (slot) {
+      const btn = slot.querySelector('.cam-btn');
+      const m = btn && (btn.getAttribute('onclick') || '').match(/uploadToInput\('([^']+)',\s*(\d+)(?:,\s*'([^']+)')?\)/);
+      if (m) return applyImageToTarget(file, m[1], Number(m[2]), m[3] || null);
+    }
+
+    // Если открыта вкладка консоли — прикрепляем к объявлению
+    if (document.getElementById('adm-cmd').style.display !== 'none') {
+      const txt = document.getElementById('termInput').value.replace('/announce_img', '').replace('/announce', '').trim() || 'Объявление';
+      document.getElementById('termInput').value = '';
+      processImageFile(file, 800, async dataUrl => {
+        await fbPut('announce', { text: txt, img: dataUrl });
+        await loadBanner();
+        logTerm(`✅ Объявление с фото «${txt}» опубликовано!`, '#6ee7b7');
       });
-    } else if (cmd === '/clear') {
-      await fbPut('announce', null); await loadBanner(); logTerm('🗑️ Удалено.', '#fcd34d');
-    } else if (cmd === '/cls') document.getElementById('termLog').innerHTML = '';
-    else logTerm(`Неизвестная команда: ${cmd}`, '#fca5a5');
-  }
+      return;
+    }
+
+    // Иначе прикрепляем к текущей форме публикации (пост, опрос, ивент, скриншот)
+    if (document.getElementById('g_img')) {
+      applyImageToTarget(file, 'g_img', 850, 'g_img_prev');
+    } else if (document.getElementById('g_res')) {
+      applyImageToTarget(file, 'g_res', 96, 'g_res_prev');
+    }
+  });
 
   function processImageFile(file, maxSize, callback) {
     if (!file || !file.type.startsWith('image/')) return showToast("⚠️ Выберите файл изображения!");
