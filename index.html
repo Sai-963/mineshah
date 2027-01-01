@@ -214,6 +214,35 @@
     position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #052e16;
     padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 200;
   }
+  /* Новые блоки на главной */
+  .hero-desc { color: #d4d4d8; font-size: 15px; margin: 0 0 20px; line-height: 1.65; }
+  .connect-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .connect-grid .callout { margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .modpack-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: #052e16; font-weight: 700; font-size: 14px;
+    padding: 9px 14px; border-radius: 8px; text-decoration: none; transition: 0.2s;
+  }
+  .modpack-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  .steps-title { font-size: 19px; margin: 26px 0 12px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .step-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 7px; background: rgba(52, 211, 153, 0.15);
+    color: var(--accent); font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+  }
+  .step-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .step-card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .step-link {
+    background: none; border: none; padding: 0; color: var(--accent);
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; text-decoration: none;
+  }
+  .step-link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -230,16 +259,24 @@
     <div class="brand">⚔️ MineShah</div>
     <button class="close-btn" onclick="toggleMenu(false)">✕</button>
   </div>
+
+  <div class="nav-group">Основное</div>
   <button class="nav-item active" onclick="goPage('home', this)">ℹ️ Главная</button>
   <button class="nav-item" onclick="goPage('rules', this)">📜 Правила</button>
   <button class="nav-item" onclick="goPage('apply', this)">📝 Заявка</button>
+
+  <div class="nav-group">Геймплей</div>
   <button class="nav-item" onclick="goPage('crafts', this)">田 Крафты</button>
   <button class="nav-item" onclick="goPage('mechanics', this)">⚙️ Механики</button>
+
+  <div class="nav-group">Сообщество</div>
   <button class="nav-item" onclick="goPage('news', this)">📰 Новости</button>
   <button class="nav-item" onclick="goPage('events', this)">🎉 Ивенты</button>
   <button class="nav-item" onclick="goPage('polls', this)">📊 Опросы</button>
   <button class="nav-item" onclick="goPage('shots', this)">🖼️ Скриншоты</button>
+
   <div id="adminNavGroup" style="display:none;">
+    <div class="nav-group">Управление</div>
     <button class="nav-item" onclick="goPage('admin', this)" style="color:#fbbf24;">👑 Админ-панель</button>
   </div>
 </aside>
@@ -248,14 +285,57 @@
     <div id="globalBanner"></div>
     <h1>MineShah</h1>
     <p class="subtitle">Ванильный сервер Minecraft Java 1.21.11.</p>
-    <div class="callout callout-ok">
-      <div class="callout-title">Адрес подключения</div>
-      <span class="ip-box" onclick="copyIP()">5.231.254.202:25753</span>
+    <p class="hero-desc">
+      Приватный сервер с ламповой атмосферой, совместными проектами и сюжетными ивентами. 
+      Никаких приватов и доната, влияющего на баланс — всё строится на доверии, 
+      честной игре и уникальных ванильных механиках.
+    </p>
+
+    <div class="connect-grid">
+      <div class="callout callout-ok">
+        <div class="callout-title">Адрес подключения</div>
+        <span class="ip-box" onclick="copyIP()">5.231.254.202:25753</span>
+      </div>
+      <div class="callout">
+        <div class="callout-title">Сборка модов</div>
+        <a id="modpackBtn" href="https://ТВОЯ_ССЫЛКА_НА_СБОРКУ" target="_blank" class="modpack-btn">📦 Скачать сборку</a>
+      </div>
     </div>
+
     <div class="socials-grid">
       <a id="discordCard" href="#" target="_blank" class="soc-btn soc-ds">💬 Discord</a>
       <a id="tgCard" href="#" target="_blank" class="soc-btn soc-tg">✈️ Telegram</a>
       <a id="ttCard" href="#" target="_blank" class="soc-btn soc-tt">🎵 TikTok</a>
+    </div>
+
+    <h2 class="steps-title">🚀 Как начать играть</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div>
+          <div class="step-num">1</div>
+          <h3>Изучи правила</h3>
+          <p>Ознакомься с законами сервера, чтобы избежать недопониманий с игроками.</p>
+        </div>
+        <button class="step-link" onclick="goPage('rules')">Открыть правила →</button>
+      </div>
+
+      <div class="step-card">
+        <div>
+          <div class="step-num">2</div>
+          <h3>Подай заявку</h3>
+          <p>Заполни короткую анкету на сайте, чтобы попасть в вайтлист сообщества.</p>
+        </div>
+        <button class="step-link" onclick="goPage('apply')">Заполнить заявку →</button>
+      </div>
+
+      <div class="step-card">
+        <div>
+          <div class="step-num">3</div>
+          <h3>Скачай сборку</h3>
+          <p>Установи наш модпак (оптимизация и голосовой чат) и заходи по IP.</p>
+        </div>
+        <a id="modpackStepLink" href="https://ТВОЯ_ССЫЛКА_НА_СБОРКУ" target="_blank" class="step-link">Скачать моды →</a>
+      </div>
     </div>
   </section>
 
