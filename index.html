@@ -242,6 +242,23 @@
     position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #052e16;
     padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 200;
   }
+  /* Всплывающая панель форматирования текста */
+  #fmtBar {
+    position: fixed; z-index: 980; display: none; gap: 4px;
+    background: #161d1d; border: 1px solid var(--accent);
+    padding: 5px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.75);
+  }
+  #fmtBar button {
+    background: #232c2c; border: 1px solid var(--border); color: var(--text);
+    min-width: 28px; height: 28px; border-radius: 5px; cursor: pointer;
+    font-size: 13px; padding: 0 6px; transition: 0.15s;
+  }
+  #fmtBar button:hover { background: var(--accent); color: #052e16; font-weight: 700; }
+
+  /* Стили отформатированного текста в постах */
+  .rich-text { white-space: pre-wrap; line-height: 1.6; }
+  .rt-h { display: block; font-size: 18px; font-weight: 800; color: #fff; margin: 6px 0 2px; }
+  .rt-accent { color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -832,56 +849,65 @@
       box.innerHTML = `${renderPhotoBlock('Скриншот для галереи')}<label>Подпись:</label><input id="g_cap" placeholder="Спавн сервера">`;
     }
   }
-    let editingItem = null;
+  let editingItem = null;
 
-  async function editCraft(id) {
+  async function editItem(type, id) {
     if (!isCreator()) return;
-    const c = await fbGet(`content/crafts/${id}`);
-    if (!c) return showToast("❌ Крафт не найден");
+    const item = await fbGet(`content/${type}/${id}`);
+    if (!item) return showToast("❌ Запись не найдена");
 
-    editingItem = { type: 'crafts', id };
+    editingItem = { type, id };
     goPage('admin');
     const pubBtn = document.querySelector('.adm-tab-btn');
     if (pubBtn) switchAdminTab('pub', pubBtn);
 
-    document.getElementById('genType').value = 'crafts';
+    document.getElementById('genType').value = type;
     renderGenFields();
 
-    document.getElementById('g_name').value = c.name || '';
-    document.getElementById('g_desc').value = c.desc || '';
+    const setV = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val || ''; };
+    const setPrev = (imgId, url) => {
+      if (!url) return;
+      const p = document.getElementById(imgId);
+      if (p) { p.src = url; p.style.display = 'inline-block'; }
+    };
 
-    (c.grid || []).forEach((s, i) => {
-      const obj = (typeof s === 'string') ? { val: s, name: '', desc: '' } : (s || {});
-      document.getElementById('gs_img_' + i).value = obj.val || '';
-      document.getElementById('gs_name_' + i).value = obj.name || '';
-      document.getElementById('gs_desc_' + i).value = obj.desc || '';
-      if (isImg(obj.val)) {
-        const prev = document.getElementById('gs_prev_' + i);
-        prev.src = obj.val; prev.style.display = 'inline-block';
-      }
-    });
-
-    const res = (typeof c.result === 'string') ? { val: c.result, name: '', desc: '' } : (c.result || {});
-    document.getElementById('g_res').value = res.val || '';
-    document.getElementById('g_res_name').value = res.name || '';
-    document.getElementById('g_res_desc').value = res.desc || '';
-    if (isImg(res.val)) {
-      const rPrev = document.getElementById('g_res_prev');
-      rPrev.src = res.val; rPrev.style.display = 'inline-block';
+    if (type === 'posts') {
+      setV('g_tag', item.tag); setV('g_title', item.title); setV('g_text', item.text);
+      setV('g_img', item.img); setPrev('g_img_prev', item.img);
+    } else if (type === 'crafts') {
+      setV('g_name', item.name); setV('g_desc', item.desc);
+      (item.grid || []).forEach((s, i) => {
+        const o = (typeof s === 'string') ? { val: s } : (s || {});
+        setV('gs_img_' + i, o.val); setV('gs_name_' + i, o.name); setV('gs_desc_' + i, o.desc);
+        if (isImg(o.val)) setPrev('gs_prev_' + i, o.val);
+      });
+      const r = (typeof item.result === 'string') ? { val: item.result } : (item.result || {});
+      setV('g_res', r.val); setV('g_res_name', r.name); setV('g_res_desc', r.desc);
+      if (isImg(r.val)) setPrev('g_res_prev', r.val);
+    } else if (type === 'mechanics') {
+      setV('g_title', item.title); setV('g_desc', item.desc);
+      setV('g_img', item.img); setPrev('g_img_prev', item.img);
+    } else if (type === 'events') {
+      setV('g_title', item.title); setV('g_date', item.date); setV('g_reward', item.reward);
+      setV('g_img', item.img); setPrev('g_img_prev', item.img);
+    } else if (type === 'polls') {
+      setV('g_q', item.question); setV('g_opts', (item.options || []).join(', '));
+      setV('g_img', item.img); setPrev('g_img_prev', item.img);
+    } else if (type === 'shots') {
+      setV('g_img', item.url); setPrev('g_img_prev', item.url); setV('g_cap', item.cap);
     }
 
     const mainBtn = document.querySelector('#adm-pub > .btn-primary');
     if (mainBtn) mainBtn.textContent = '💾 Сохранить изменения';
     if (!document.getElementById('cancelEditBtn')) {
       const cancel = document.createElement('button');
-      cancel.id = 'cancelEditBtn';
-      cancel.type = 'button';
+      cancel.id = 'cancelEditBtn'; cancel.type = 'button';
       cancel.textContent = '❌ Отменить редактирование';
       cancel.style.cssText = 'width:100%; background:#232c2c; color:#fca5a5; border:1px solid var(--border); padding:10px; border-radius:8px; margin-top:8px; cursor:pointer; font-weight:600;';
       cancel.onclick = cancelEdit;
       mainBtn.after(cancel);
     }
-    showToast("✏️ Режим редактирования крафта");
+    showToast("✏️ Режим редактирования");
   }
 
   function cancelEdit() {
@@ -892,26 +918,31 @@
     if (cBtn) cBtn.remove();
     renderGenFields();
   }
+
   async function publishToFirebase() {
     if (!isCreator()) return;
     const type = document.getElementById('genType').value;
-    const id = (editingItem && editingItem.type === type) ? editingItem.id : ('item_' + Date.now());
+    const isEdit = editingItem && editingItem.type === type;
+    const id = isEdit ? editingItem.id : (type === 'polls' ? 'poll_' + Date.now() : 'item_' + Date.now());
     const imgEl = document.getElementById('g_img'), imgVal = imgEl ? imgEl.value.trim() : '';
     let obj = { id };
 
-    if (type === 'posts') { obj = { id, tag: document.getElementById('g_tag').value, date: new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите заголовок!"); }
-    else if (type === 'crafts') {
+    if (type === 'posts') {
+      const old = isEdit ? await fbGet(`content/posts/${id}`) : null;
+      obj = { id, tag: document.getElementById('g_tag').value, date: (old && old.date) || new Date().toLocaleDateString('ru-RU'), title: document.getElementById('g_title').value, text: document.getElementById('g_text').value, img: imgVal };
+      if (!obj.title) return showToast("⚠️ Введите заголовок!");
+    } else if (type === 'crafts') {
       const grid = [];
       for (let i = 0; i < 9; i++) grid.push({ val: document.getElementById('gs_img_' + i).value.trim(), name: document.getElementById('gs_name_' + i).value.trim(), desc: document.getElementById('gs_desc_' + i).value.trim() });
       obj = { id, name: document.getElementById('g_name').value, desc: document.getElementById('g_desc').value, grid, result: { val: document.getElementById('g_res').value.trim(), name: document.getElementById('g_res_name').value.trim(), desc: document.getElementById('g_res_desc').value.trim() } };
       if (!obj.name) return showToast("⚠️ Введите название!");
     } else if (type === 'mechanics') { obj = { id, title: document.getElementById('g_title').value, desc: document.getElementById('g_desc').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите название!"); }
     else if (type === 'events') { obj = { id, title: document.getElementById('g_title').value, date: document.getElementById('g_date').value, reward: document.getElementById('g_reward').value, img: imgVal }; if (!obj.title) return showToast("⚠️ Введите название!"); }
-    else if (type === 'polls') { obj = { id: 'poll_' + Date.now(), question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean), img: imgVal }; if (!obj.question || obj.options.length < 2) return showToast("⚠️ Минимум 2 варианта!"); }
+    else if (type === 'polls') { obj = { id, question: document.getElementById('g_q').value, options: document.getElementById('g_opts').value.split(',').map(s => s.trim()).filter(Boolean), img: imgVal }; if (!obj.question || obj.options.length < 2) return showToast("⚠️ Минимум 2 варианта!"); }
     else if (type === 'shots') { obj = { id, url: imgVal, cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Выберите фото!"); }
 
     await fbPut(`content/${type}/${obj.id}`, obj);
-    cancelEdit(); await loadAllContent(); showToast("✅ Опубликовано!");
+    cancelEdit(); await loadAllContent(); showToast(isEdit ? "💾 Изменения сохранены!" : "✅ Опубликовано!");
   }
 
   async function deleteContentItem(type, id) {
@@ -1014,35 +1045,55 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShot(); });
 
   async function loadAllContent() {
-    const content = await fbGet('content') || {}, admin = isCreator();
-    const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="event.stopPropagation(); deleteContentItem('${type}', '${id}')">🗑</button>` : '';
+    const editBtn = (type, id) => admin ? `<button class="del-btn" style="right:48px; background:#1e293b; color:#93c5fd; border-color:#334155;" onclick="event.stopPropagation(); editItem('${type}', '${id}')">✏️</button>` : '';
+    const fmt = str => (str || '')
+      .replace(/</g, '&lt;')
+      .replace(/\[h\]([\s\S]*?)\[\/h\]/g, '<span class="rt-h">$1</span>')
+      .replace(/\[b\]([\s\S]*?)\[\/b\]/g, '<b>$1</b>')
+      .replace(/\[i\]([\s\S]*?)\[\/i\]/g, '<i>$1</i>')
+      .replace(/\[u\]([\s\S]*?)\[\/u\]/g, '<u>$1</u>')
+      .replace(/\[s\]([\s\S]*?)\[\/s\]/g, '<s>$1</s>')
+      .replace(/\[c\]([\s\S]*?)\[\/c\]/g, '<span class="rt-accent">$1</span>');
 
-      const crafts = Object.values(content.crafts || {});
+    const crafts = Object.values(content.crafts || {});
     document.getElementById('craftsList').innerHTML = crafts.length ? crafts.map(c => `
-      <div class="card">
-        ${admin ? `<button class="del-btn" style="right:48px; background:#1e293b; color:#93c5fd; border-color:#334155;" onclick="editCraft('${c.id}')">✏️</button>` : ''}
-        ${delBtn('crafts', c.id)}
-        <strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
+      <div class="card">${editBtn('crafts', c.id)}${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
         <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
           <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${renderSlot(s)}</div>`).join('')}</div>
           <div style="font-size:20px; color:var(--accent);">➔</div>
           <div class="res-slot">${renderSlot(c.result)}</div>
         </div>
       </div>`).join('') : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
-        
+
     const mechanics = Object.values(content.mechanics || {});
-    document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent);">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p>${cardImg(m.img)}</div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
+    document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `
+      <div class="card">${editBtn('mechanics', m.id)}${delBtn('mechanics', m.id)}
+        <b style="color:var(--accent);">${m.title}</b>
+        <div class="rich-text" style="margin-top:6px;">${fmt(m.desc)}</div>
+        ${cardImg(m.img)}
+      </div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
 
     const posts = Object.values(content.posts || {}).reverse();
-    document.getElementById('postsList').innerHTML = posts.length ? posts.map(p => `<div class="card">${delBtn('posts', p.id)}<small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small><h3 style="margin:6px 0;">${p.title}</h3><p style="margin:0;">${p.text}</p>${cardImg(p.img)}</div>`).join('') : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
+    document.getElementById('postsList').innerHTML = posts.length ? posts.map(p => `
+      <div class="card">${editBtn('posts', p.id)}${delBtn('posts', p.id)}
+        <small style="color:var(--accent); font-weight:700;">${p.tag} • ${p.date}</small>
+        <h3 style="margin:6px 0;">${p.title}</h3>
+        <div class="rich-text">${fmt(p.text)}</div>
+        ${cardImg(p.img)}
+      </div>`).join('') : `<div class="empty-state">Сейчас новостей и обновлений нет.</div>`;
 
     const events = Object.values(content.events || {});
-    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `<div class="card">${delBtn('events', e.id)}<b style="color:#fcd34d;">${e.title}</b><p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>${cardImg(e.img)}</div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
+    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
+      <div class="card">${editBtn('events', e.id)}${delBtn('events', e.id)}
+        <b style="color:#fcd34d;">${e.title}</b>
+        <p style="margin:6px 0 0; font-size:14px;">📅 ${e.date} • 🏆 Награда: ${e.reward}</p>
+        ${cardImg(e.img)}
+      </div>`).join('') : `<div class="empty-state">Сейчас ивентов нет.</div>`;
 
     const polls = Object.values(content.polls || {}), cloudVotes = await fbGet('votes') || {};
     document.getElementById('pollsList').innerHTML = polls.length ? polls.map(poll => {
       const saved = localStorage.getItem('vote_' + poll.id), pVotes = cloudVotes[poll.id] || {};
-      return `<div class="card">${delBtn('polls', poll.id)}<b>${poll.question}</b>${cardImg(poll.img)}${poll.options.map((opt, idx) => {
+      return `<div class="card">${editBtn('polls', poll.id)}${delBtn('polls', poll.id)}<b>${poll.question}</b>${cardImg(poll.img)}${poll.options.map((opt, idx) => {
         const cnt = Object.values(pVotes).filter(v => v === idx).length;
         return `<button class="poll-opt ${saved == idx ? 'voted' : ''}" onclick="vote('${poll.id}', ${idx})">${saved == idx ? '✅ ' : ''}${opt} <span style="float:right; color:var(--muted);">(${cnt})</span></button>`;
       }).join('')}</div>`;
@@ -1058,7 +1109,7 @@
       const makeCol = arr => [...arr, ...arr].map(s => {
         const capSafe = (s.cap || 'MineShah').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         return `<div class="shot-card" style="position:relative;" onclick="openShot('${s.url}', '${capSafe}')">
-          ${delBtn('shots', s.id)}
+          ${editBtn('shots', s.id)}${delBtn('shots', s.id)}
           <img src="${s.url}" alt="">
           <div class="shot-cap">${s.cap || 'MineShah'}</div>
         </div>`;
@@ -1070,7 +1121,6 @@
           <div class="gallery-col col-up-mid">${makeCol(filled[2])}</div>
         </div>`;
     }
-  }
 
   async function vote(pollId, idx) {
     const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
@@ -1117,6 +1167,44 @@
   });
 
   renderNavbar(); sendHeartbeat(); setInterval(sendHeartbeat, 25000); loadBanner(); loadAllContent(); checkOAuth();
+// Всплывающая панель при выделении текста в полях ввода
+  const fmtBar = document.createElement('div');
+  fmtBar.id = 'fmtBar';
+  fmtBar.innerHTML = `
+    <button type="button" data-tag="h" title="Очень жирный заголовок"><b>H</b></button>
+    <button type="button" data-tag="b" title="Жирный"><b>B</b></button>
+    <button type="button" data-tag="i" title="Курсив"><i>I</i></button>
+    <button type="button" data-tag="u" title="Подчёркнутый"><u>U</u></button>
+    <button type="button" data-tag="s" title="Зачёркнутый"><s>S</s></button>
+    <button type="button" data-tag="c" title="Зелёный акцент" style="color:var(--accent);"><b>A</b></button>
+  `;
+  document.body.appendChild(fmtBar);
+
+  let activeInput = null;
+  document.addEventListener('mouseup', e => {
+    if (e.target.closest('#fmtBar')) return;
+    const el = document.activeElement;
+    if (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text')) && el.selectionStart !== el.selectionEnd) {
+      activeInput = el;
+      fmtBar.style.display = 'flex';
+      fmtBar.style.left = Math.min(window.innerWidth - 220, Math.max(10, e.clientX - 90)) + 'px';
+      fmtBar.style.top = Math.max(10, e.clientY - 46) + 'px';
+    } else {
+      fmtBar.style.display = 'none';
+    }
+  });
+
+  fmtBar.querySelectorAll('button').forEach(btn => {
+    btn.onmousedown = e => {
+      e.preventDefault();
+      if (!activeInput) return;
+      const tag = btn.getAttribute('data-tag');
+      const start = activeInput.selectionStart, end = activeInput.selectionEnd, val = activeInput.value;
+      const sel = val.slice(start, end);
+      activeInput.value = val.slice(0, start) + `[${tag}]${sel}[/${tag}]` + val.slice(end);
+      fmtBar.style.display = 'none';
+    };
+  });
 </script>
 </body>
 </html>
