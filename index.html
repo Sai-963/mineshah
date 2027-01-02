@@ -832,9 +832,70 @@
       box.innerHTML = `${renderPhotoBlock('Скриншот для галереи')}<label>Подпись:</label><input id="g_cap" placeholder="Спавн сервера">`;
     }
   }
+    let editingItem = null;
+
+  async function editCraft(id) {
+    if (!isCreator()) return;
+    const c = await fbGet(`content/crafts/${id}`);
+    if (!c) return showToast("❌ Крафт не найден");
+
+    editingItem = { type: 'crafts', id };
+    goPage('admin');
+    const pubBtn = document.querySelector('.adm-tab-btn');
+    if (pubBtn) switchAdminTab('pub', pubBtn);
+
+    document.getElementById('genType').value = 'crafts';
+    renderGenFields();
+
+    document.getElementById('g_name').value = c.name || '';
+    document.getElementById('g_desc').value = c.desc || '';
+
+    (c.grid || []).forEach((s, i) => {
+      const obj = (typeof s === 'string') ? { val: s, name: '', desc: '' } : (s || {});
+      document.getElementById('gs_img_' + i).value = obj.val || '';
+      document.getElementById('gs_name_' + i).value = obj.name || '';
+      document.getElementById('gs_desc_' + i).value = obj.desc || '';
+      if (isImg(obj.val)) {
+        const prev = document.getElementById('gs_prev_' + i);
+        prev.src = obj.val; prev.style.display = 'inline-block';
+      }
+    });
+
+    const res = (typeof c.result === 'string') ? { val: c.result, name: '', desc: '' } : (c.result || {});
+    document.getElementById('g_res').value = res.val || '';
+    document.getElementById('g_res_name').value = res.name || '';
+    document.getElementById('g_res_desc').value = res.desc || '';
+    if (isImg(res.val)) {
+      const rPrev = document.getElementById('g_res_prev');
+      rPrev.src = res.val; rPrev.style.display = 'inline-block';
+    }
+
+    const mainBtn = document.querySelector('#adm-pub > .btn-primary');
+    if (mainBtn) mainBtn.textContent = '💾 Сохранить изменения';
+    if (!document.getElementById('cancelEditBtn')) {
+      const cancel = document.createElement('button');
+      cancel.id = 'cancelEditBtn';
+      cancel.type = 'button';
+      cancel.textContent = '❌ Отменить редактирование';
+      cancel.style.cssText = 'width:100%; background:#232c2c; color:#fca5a5; border:1px solid var(--border); padding:10px; border-radius:8px; margin-top:8px; cursor:pointer; font-weight:600;';
+      cancel.onclick = cancelEdit;
+      mainBtn.after(cancel);
+    }
+    showToast("✏️ Режим редактирования крафта");
+  }
+
+  function cancelEdit() {
+    editingItem = null;
+    const mainBtn = document.querySelector('#adm-pub > .btn-primary');
+    if (mainBtn) mainBtn.textContent = '🚀 Опубликовать';
+    const cBtn = document.getElementById('cancelEditBtn');
+    if (cBtn) cBtn.remove();
+    renderGenFields();
+  }
   async function publishToFirebase() {
     if (!isCreator()) return;
-    const type = document.getElementById('genType').value, id = 'item_' + Date.now();
+    const type = document.getElementById('genType').value;
+    const id = (editingItem && editingItem.type === type) ? editingItem.id : ('item_' + Date.now());
     const imgEl = document.getElementById('g_img'), imgVal = imgEl ? imgEl.value.trim() : '';
     let obj = { id };
 
@@ -850,7 +911,7 @@
     else if (type === 'shots') { obj = { id, url: imgVal, cap: document.getElementById('g_cap').value.trim() }; if (!obj.url) return showToast("⚠️ Выберите фото!"); }
 
     await fbPut(`content/${type}/${obj.id}`, obj);
-    renderGenFields(); await loadAllContent(); showToast("✅ Опубликовано!");
+    cancelEdit(); await loadAllContent(); showToast("✅ Опубликовано!");
   }
 
   async function deleteContentItem(type, id) {
@@ -956,16 +1017,19 @@
     const content = await fbGet('content') || {}, admin = isCreator();
     const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="event.stopPropagation(); deleteContentItem('${type}', '${id}')">🗑</button>` : '';
 
-    const crafts = Object.values(content.crafts || {});
+      const crafts = Object.values(content.crafts || {});
     document.getElementById('craftsList').innerHTML = crafts.length ? crafts.map(c => `
-      <div class="card">${delBtn('crafts', c.id)}<strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
+      <div class="card">
+        ${admin ? `<button class="del-btn" style="right:48px; background:#1e293b; color:#93c5fd; border-color:#334155;" onclick="editCraft('${c.id}')">✏️</button>` : ''}
+        ${delBtn('crafts', c.id)}
+        <strong>${c.name}</strong><p style="color:var(--muted); margin:4px 0 12px;">${c.desc}</p>
         <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
           <div class="grid-3x3">${c.grid.map(s => `<div class="slot">${renderSlot(s)}</div>`).join('')}</div>
           <div style="font-size:20px; color:var(--accent);">➔</div>
           <div class="res-slot">${renderSlot(c.result)}</div>
         </div>
       </div>`).join('') : `<div class="empty-state">Сейчас кастомных крафтов нет.</div>`;
-
+        
     const mechanics = Object.values(content.mechanics || {});
     document.getElementById('mechanicsList').innerHTML = mechanics.length ? mechanics.map(m => `<div class="card">${delBtn('mechanics', m.id)}<b style="color:var(--accent);">${m.title}</b><p style="margin:6px 0 0;">${m.desc}</p>${cardImg(m.img)}</div>`).join('') : `<div class="empty-state">Сейчас описаний механик нет.</div>`;
 
