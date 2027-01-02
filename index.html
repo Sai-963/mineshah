@@ -1045,6 +1045,8 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShot(); });
 
   async function loadAllContent() {
+    const content = await fbGet('content') || {}, admin = isCreator();
+    const delBtn = (type, id) => admin ? `<button class="del-btn" onclick="event.stopPropagation(); deleteContentItem('${type}', '${id}')">🗑</button>` : '';
     const editBtn = (type, id) => admin ? `<button class="del-btn" style="right:48px; background:#1e293b; color:#93c5fd; border-color:#334155;" onclick="event.stopPropagation(); editItem('${type}', '${id}')">✏️</button>` : '';
     const fmt = str => (str || '')
       .replace(/</g, '&lt;')
@@ -1121,6 +1123,7 @@
           <div class="gallery-col col-up-mid">${makeCol(filled[2])}</div>
         </div>`;
     }
+  }
 
   async function vote(pollId, idx) {
     const u = getUser(), vid = u ? u.id : ('guest_' + (localStorage.getItem('ms_gid') || (() => { const g = Date.now(); localStorage.setItem('ms_gid', g); return g; })()));
@@ -1166,8 +1169,6 @@
     el.innerHTML = h;
   });
 
-  renderNavbar(); sendHeartbeat(); setInterval(sendHeartbeat, 25000); loadBanner(); loadAllContent(); checkOAuth();
-// Всплывающая панель при выделении текста в полях ввода
   const fmtBar = document.createElement('div');
   fmtBar.id = 'fmtBar';
   fmtBar.innerHTML = `
@@ -1205,6 +1206,8 @@
       fmtBar.style.display = 'none';
     };
   });
+
+  renderNavbar(); sendHeartbeat(); setInterval(sendHeartbeat, 25000); loadBanner(); loadAllContent(); checkOAuth();
 </script>
 </body>
 </html>
